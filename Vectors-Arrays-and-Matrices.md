@@ -1,20 +1,23 @@
 # Vectors, Arrays, and Matrices
 
-This page covers `vec3`, `vec4`, fixed-size arrays, and matrices (`mat3`, `mat4`) — including how to use them effectively in image processing.
+This page covers `vec2`, `vec3`, `vec4`, fixed-size arrays, and matrices (`mat3`, `mat4`) — including how to use them effectively in image processing.
 
 ---
 
 ## Vectors
 
-### `vec3` and `vec4`
+### `vec2`, `vec3`, and `vec4`
 
-Vectors are the primary image data type. `vec3` holds three channels (typically RGB), `vec4` holds four (RGBA).
+Vectors are the primary image data type. `vec2` holds two channels (UV, XY), `vec3` holds three (typically RGB), `vec4` holds four (RGBA).
 
 ```c
+vec2 uv     = vec2(u, v);               // 2D coordinate
 vec3 color  = vec3(1.0, 0.0, 0.0);     // pure red
 vec4 pixel  = vec4(0.2, 0.4, 0.6, 1.0);
 vec3 gray   = vec3(0.5);               // broadcast → vec3(0.5, 0.5, 0.5)
 ```
+
+The promotion chain is `float → vec2 → vec3 → vec4` with zero-padding between sizes.
 
 ### Channel access
 
@@ -35,14 +38,22 @@ float w = point.w;    // same as .a
 Select or reorder multiple channels at once:
 
 ```c
-vec3 rgb  = pixel.rgb;    // drop alpha
-vec4 full = pixel.rgba;   // identity
-vec3 flip = pixel.bgr;    // reverse RGB
-vec4 rev  = pixel.abgr;   // reverse with alpha first
+vec3 rgb  = pixel.rgb;    // drop alpha → vec3
+vec4 full = pixel.rgba;   // identity → vec4
+vec3 flip = pixel.bgr;    // reverse RGB → vec3
+vec4 rev  = pixel.abgr;   // reverse with alpha first → vec4
 
-// 2-channel swizzles
+// 2-channel swizzles → vec2
+vec2 uv = pixel.rg;       // first two channels
 // rg, rb, ra, gr, gb, ga, br, bg, ba, ar, ag, ab
 // xy, xz, xw, yx, yz, yw, zx, zy, zw, wx, wy, wz
+```
+
+Multi-channel assignment is also supported:
+```c
+vec4 c = vec4(0.0);
+c.rgb = vec3(1.0, 0.5, 0.25);   // set RGB, preserve alpha
+c.xy = vec2(0.5, 0.8);          // set first two channels
 ```
 
 ### Arithmetic
@@ -71,7 +82,7 @@ Arrays hold a fixed number of elements of one type. Use them for collecting neig
 // Explicit size, zero-initialized
 float arr[5];
 int   indices[10];
-vec4  samples[9];
+vec3  samples[9];
 
 // Initializer list (size inferred)
 float values[]  = {1.0, 2.0, 3.0};
@@ -135,7 +146,7 @@ int idx = 0;
 
 for (int dy = -1; dy <= 1; dy++) {
     for (int dx = -1; dx <= 1; dx++) {
-        vec4 s = fetch(@image, ix + dx, iy + dy);
+        vec3 s = fetch(@image, ix + dx, iy + dy);
         r[idx] = s.r;
         g[idx] = s.g;
         b[idx] = s.b;
@@ -147,13 +158,13 @@ r = sort(r);
 g = sort(g);
 b = sort(b);
 
-@OUT = vec4(r[4], g[4], b[4], 1.0);   // index 4 = median of 9
+@OUT = vec3(r[4], g[4], b[4]);   // index 4 = median of 9
 ```
 
-### 3×3 median filter — vec4 array (cleaner)
+### 3×3 median filter — vec3 array (cleaner)
 
 ```c
-vec4 samples[9];
+vec3 samples[9];
 int idx = 0;
 for (int dy = -1; dy <= 1; dy++) {
     for (int dx = -1; dx <= 1; dx++) {
@@ -164,7 +175,7 @@ for (int dy = -1; dy <= 1; dy++) {
 @OUT = median(samples);
 ```
 
-`median()` on a vec4 array computes the median per-channel — same result, much less code.
+`median()` on a vec3 array computes the median per-channel — same result, much less code.
 
 ### String array example
 

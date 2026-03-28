@@ -1,6 +1,6 @@
 # Examples and Recipes
 
-Copy-paste ready examples covering common use cases. Each one is a complete, working TEX program. The `examples/` directory in the repository contains all of these as `.tex` files.
+Copy-paste ready examples covering common use cases. Each one is a complete, working TEX program. The `examples/` directory in the repository contains **114 example programs** as `.tex` files, also accessible via the right-click **Snippets** menu on any TEX node.
 
 ---
 
@@ -194,8 +194,8 @@ float sv = (cx * sinA + cy * cosA) + 0.5;
 ### Auto-levels
 
 ```c
-vec4 lo = img_min(@image);
-vec4 hi = img_max(@image);
+vec3 lo = img_min(@image);
+vec3 hi = img_max(@image);
 @OUT = (@image - lo) / max(hi - lo, 0.001);
 ```
 
@@ -250,7 +250,7 @@ if (brightness < 0.5) {
 ```c
 i$radius = 2;
 
-vec4 total = vec4(0.0, 0.0, 0.0, 0.0);
+vec3 total = vec3(0.0);
 float count = 0.0;
 
 for (int dy = -$radius; dy <= $radius; dy++) {
@@ -264,16 +264,18 @@ for (int dy = -$radius; dy <= $radius; dy++) {
 
 **What this teaches:** Nested `for` loops with `fetch()`, accumulating neighbor values.
 
+> **Tip:** For large blur radii, `gauss_blur(@image, sigma)` is faster and produces smoother results.
+
 ---
 
 ### Sharpen (unsharp mask)
 
 ```c
-vec4 center = fetch(@image, ix, iy);
-vec4 top    = fetch(@image, ix, iy - 1);
-vec4 bottom = fetch(@image, ix, iy + 1);
-vec4 left   = fetch(@image, ix - 1, iy);
-vec4 right  = fetch(@image, ix + 1, iy);
+vec3 center = fetch(@image, ix, iy);
+vec3 top    = fetch(@image, ix, iy - 1);
+vec3 bottom = fetch(@image, ix, iy + 1);
+vec3 left   = fetch(@image, ix - 1, iy);
+vec3 right  = fetch(@image, ix + 1, iy);
 
 @OUT = clamp(center * 5.0 - top - bottom - left - right, 0.0, 1.0);
 ```
@@ -306,10 +308,10 @@ float edge = clamp(sqrt(gx*gx + gy*gy), 0.0, 1.0);
 
 ---
 
-### 3×3 median filter (vec4 array)
+### 3×3 median filter (vec3 array)
 
 ```c
-vec4 samples[9];
+vec3 samples[9];
 int idx = 0;
 for (int dy = -1; dy <= 1; dy++) {
     for (int dx = -1; dx <= 1; dx++) {
@@ -320,7 +322,7 @@ for (int dy = -1; dy <= 1; dy++) {
 @OUT = median(samples);
 ```
 
-**What this teaches:** Vec4 arrays, loop population, `median()` on arrays.
+**What this teaches:** Vec3 arrays, loop population, `median()` on arrays.
 
 ---
 
@@ -344,14 +346,14 @@ float sv = floor(v / by) * by;
 ### UV gradient
 
 ```c
-vec4 _ref = @ref;        // resolution anchor
+vec3 _ref = @ref;        // resolution anchor
 @OUT = vec3(u, v, 1.0 - u);
 ```
 
 ### Radial gradient
 
 ```c
-vec4 _ref = @ref;
+vec3 _ref = @ref;
 float dist = hypot(u - 0.5, v - 0.5);
 float grad = 1.0 - smoothstep(0.0, 0.5, dist);
 @OUT = vec3(grad, grad, grad);
@@ -361,7 +363,7 @@ float grad = 1.0 - smoothstep(0.0, 0.5, dist);
 
 ```c
 f$frequency = 6.0;
-vec4 _ref = @ref;
+vec3 _ref = @ref;
 float n = fbm(u * $frequency, v * $frequency, 6);
 float cloud = smoothstep(0.3, 0.7, n * 0.5 + 0.5);
 @OUT = lerp(vec3(0.4, 0.6, 0.9), vec3(1.0), cloud);
@@ -371,7 +373,7 @@ float cloud = smoothstep(0.3, 0.7, n * 0.5 + 0.5);
 
 ```c
 f$frequency = 4.0;
-vec4 _ref = @ref;
+vec3 _ref = @ref;
 float height = simplex(u * $frequency, v * $frequency) * 0.5 + 0.5;
 height += simplex(u * $frequency * 2.0, v * $frequency * 2.0) * 0.25;
 height = clamp(height, 0.0, 1.0);
@@ -381,7 +383,7 @@ if (height > 0.35) { color = lerp(color, vec3(0.2, 0.6, 0.15), smoothstep(0.35, 
 if (height > 0.55) { color = lerp(color, vec3(0.5, 0.45, 0.4), smoothstep(0.55, 0.70, height)); }
 if (height > 0.80) { color = lerp(color, vec3(0.95, 0.95, 1.0), smoothstep(0.80, 0.90, height)); }
 
-@terrain   = vec4(color, 1.0);
+@terrain   = color;
 @heightmap = height;
 ```
 
@@ -410,18 +412,18 @@ f$blend = 0.5;
 ### 3-frame temporal average (flicker reduction)
 
 ```c
-vec4 prev = fetch_frame(@frames, fi - 1, ix, iy);
-vec4 curr = fetch_frame(@frames, fi,     ix, iy);
-vec4 next = fetch_frame(@frames, fi + 1, ix, iy);
+vec3 prev = fetch_frame(@frames, fi - 1, ix, iy);
+vec3 curr = fetch_frame(@frames, fi,     ix, iy);
+vec3 next = fetch_frame(@frames, fi + 1, ix, iy);
 @OUT = (prev + curr + next) / 3.0;
 ```
 
 ### Motion detection
 
 ```c
-vec4 curr = fetch_frame(@frames, fi, ix, iy);
-vec4 prev = fetch_frame(@frames, max(fi - 1, 0), ix, iy);
-float motion = clamp(luma(abs(curr - prev).rgb) * 4.0, 0.0, 1.0);
+vec3 curr = fetch_frame(@frames, fi, ix, iy);
+vec3 prev = fetch_frame(@frames, max(fi - 1, 0), ix, iy);
+float motion = clamp(luma(abs(curr - prev)) * 4.0, 0.0, 1.0);
 @OUT = vec3(motion, motion, motion);
 ```
 

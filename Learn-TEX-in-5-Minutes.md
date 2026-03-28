@@ -84,9 +84,9 @@ float contrast = smoothstep(0.25, 0.75, gray);
 
 `u` and `v` are normalized coordinates — `u` goes 0→1 left to right, `v` goes 0→1 top to bottom. This produces a UV gradient.
 
-Other built-ins: `ix`, `iy` (pixel coords), `iw`, `ih` (image width and height), `PI`, `E`.
+Other built-ins: `ix`, `iy` (pixel coords), `iw`, `ih` (image width and height), `px`, `py` (pixel step in UV space: `1/iw`, `1/ih`), `PI`, `TAU`, `E`.
 
-> **Note:** Procedural code (no image inputs) needs something connected to set the output resolution. Connect a dummy image and read it with `vec4 _ref = @ref;` — this sets resolution without using the value.
+> **Note:** Procedural code (no image inputs) needs something connected to set the output resolution. Connect a dummy image and read it with `vec3 _ref = @ref;` — this sets resolution without using the value.
 
 ---
 
@@ -136,10 +136,11 @@ Maximum 8 outputs per node.
 | INT parameter | `i$radius = 2;` |
 | STRING parameter | `s$label = "hello";` |
 | Variable | `float x = 0.0;` |
-| Color | `vec3(r, g, b)`, `vec4(r, g, b, a)` |
+| Color | `vec2(a, b)`, `vec3(r, g, b)`, `vec4(r, g, b, a)` |
 | UV coordinates | `u`, `v` (0→1) |
 | Pixel coordinates | `ix`, `iy` (integers) |
 | Image size | `iw`, `ih` |
+| Pixel step | `px`, `py` (1/iw, 1/ih) |
 | Conditional | `if (cond) { } else { }` |
 | Ternary | `cond ? a : b` |
 
@@ -149,7 +150,7 @@ Maximum 8 outputs per node.
 
 - **Deeper syntax:** [Language Basics](Language-Basics) — types, operators, loops, channel access
 - **Inputs and outputs:** [Inputs, Outputs, and Parameters](Inputs-Outputs-and-Parameters) — sockets, type inference, named outputs
-- **All 79 functions:** [Function Reference](Function-Reference)
+- **All 123 functions:** [Function Reference](Function-Reference)
 - **Copy-paste examples:** [Examples and Recipes](Examples-and-Recipes)
 - **Stuck?** [Troubleshooting](Troubleshooting)
 

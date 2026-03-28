@@ -92,7 +92,7 @@ float v = 0.0;    // ✗ — 'v' is the built-in normalized Y coordinate
 float val = 0.0;  // ✓ — pick a different name
 ```
 
-**Full list of reserved names:** `ix`, `iy`, `u`, `v`, `iw`, `ih`, `fi`, `fn`, `ic`, `PI`, `E`
+**Full list of reserved names:** `ix`, `iy`, `u`, `v`, `iw`, `ih`, `px`, `py`, `fi`, `fn`, `ic`, `PI`, `TAU`, `E`
 
 ### `Undefined variable 'x'`
 
@@ -157,7 +157,7 @@ TEX derives output resolution from connected input tensors. With no inputs, the 
 **Fix:** For procedural code, connect a reference image to set resolution:
 
 ```c
-vec4 _ref = @ref;        // connect any image to @ref
+vec3 _ref = @ref;        // connect any image to @ref
 @OUT = vec3(u, v, 0.5); // now outputs at @ref's resolution
 ```
 

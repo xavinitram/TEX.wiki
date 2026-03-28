@@ -58,9 +58,9 @@ Read pixels from a different frame using pixel coordinates or UV coordinates.
 ### `fetch_frame(@image, frame, px, py)` — nearest neighbor
 
 ```c
-vec4 prev = fetch_frame(@frames, fi - 1, ix, iy);
-vec4 curr = fetch_frame(@frames, fi, ix, iy);
-vec4 next = fetch_frame(@frames, fi + 1, ix, iy);
+vec3 prev = fetch_frame(@frames, fi - 1, ix, iy);
+vec3 curr = fetch_frame(@frames, fi, ix, iy);
+vec3 next = fetch_frame(@frames, fi + 1, ix, iy);
 ```
 
 Frame indices are clamped to `[0, B-1]`. Reading `fi - 1` on frame 0 returns frame 0. Reading `fi + 1` on the last frame returns the last frame.
@@ -68,7 +68,7 @@ Frame indices are clamped to `[0, B-1]`. Reading `fi - 1` on frame 0 returns fra
 ### `sample_frame(@image, frame, u, v)` — bilinear
 
 ```c
-vec4 reference = sample_frame(@frames, 0, u, v);   // always read frame 0
+vec3 reference = sample_frame(@frames, 0, u, v);   // always read frame 0
 ```
 
 ---
@@ -78,9 +78,9 @@ vec4 reference = sample_frame(@frames, 0, u, v);   // always read frame 0
 ### 3-frame temporal average (noise reduction)
 
 ```c
-vec4 prev = fetch_frame(@frames, fi - 1, ix, iy);
-vec4 curr = fetch_frame(@frames, fi, ix, iy);
-vec4 next = fetch_frame(@frames, fi + 1, ix, iy);
+vec3 prev = fetch_frame(@frames, fi - 1, ix, iy);
+vec3 curr = fetch_frame(@frames, fi, ix, iy);
+vec3 next = fetch_frame(@frames, fi + 1, ix, iy);
 
 @OUT = (prev + curr + next) / 3.0;
 ```
@@ -90,11 +90,11 @@ Reduces per-frame noise (flicker) by averaging three consecutive frames. Effecti
 ### Motion detection
 
 ```c
-vec4 curr = fetch_frame(@frames, fi, ix, iy);
-vec4 prev = fetch_frame(@frames, max(fi - 1, 0), ix, iy);
-vec4 diff = abs(curr - prev);
+vec3 curr = fetch_frame(@frames, fi, ix, iy);
+vec3 prev = fetch_frame(@frames, max(fi - 1, 0), ix, iy);
+vec3 diff = abs(curr - prev);
 
-float motion = clamp(luma(diff.rgb) * 4.0, 0.0, 1.0);
+float motion = clamp(luma(diff) * 4.0, 0.0, 1.0);
 @OUT = vec3(motion, motion, motion);
 ```
 
@@ -104,8 +104,8 @@ Bright pixels indicate changed regions between frames. `max(fi - 1, 0)` prevents
 
 ```c
 f$blend = 0.3;
-vec4 first = fetch_frame(@frames, 0, ix, iy);
-vec4 curr  = fetch_frame(@frames, fi, ix, iy);
+vec3 first = fetch_frame(@frames, 0, ix, iy);
+vec3 curr  = fetch_frame(@frames, fi, ix, iy);
 @OUT = lerp(curr, first, $blend);
 ```
 
@@ -115,10 +115,10 @@ Blends the current frame with frame 0 — useful for ghosting or reference-frame
 
 ```c
 f$threshold = 0.1;
-vec4 curr = fetch_frame(@frames, fi, ix, iy);
-vec4 prev = fetch_frame(@frames, max(fi - 1, 0), ix, iy);
+vec3 curr = fetch_frame(@frames, fi, ix, iy);
+vec3 prev = fetch_frame(@frames, max(fi - 1, 0), ix, iy);
 
-float change = luma(abs(curr - prev).rgb);
+float change = luma(abs(curr - prev));
 @changed = step($threshold, change);    // binary mask of changed regions
 @overlay = curr;                        // pass through current frame
 ```

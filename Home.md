@@ -30,7 +30,7 @@ ComfyUI's strength is composing visual pipelines from nodes. That breaks down wh
 | Write a custom Python node | High | Full |
 | Write a TEX node | **Low** | **Full** |
 
-TEX is the third option. You get full per-pixel control, static typing, a 79-function standard library, GPU execution, and auto-created input/output sockets — without leaving the graph.
+TEX is the third option. You get full per-pixel control, static typing, a 123-function standard library, GPU execution, and auto-created input/output sockets — without leaving the graph.
 
 ---
 
@@ -83,11 +83,11 @@ Two outputs, one parameter, one node. The equivalent node graph would take a whi
 ## Language at a glance
 
 ```c
-// Types: float, int, vec3, vec4, string — plus arrays and matrices
+// Types: float, int, vec2, vec3, vec4, string — plus arrays and matrices
 float brightness = luma(@image);
 
 // @ references create input sockets automatically
-vec4 blended = lerp(@base, @overlay, 0.5);
+vec3 blended = lerp(@base, @overlay, 0.5);
 
 // $ parameters create widget sliders
 f$threshold = 0.5;
@@ -112,7 +112,7 @@ if (brightness > 0.5) {
 
 ## Performance
 
-At 512×512 on CPU: ~3ms first run, **~0.7ms cached**. Compilation results are stored in a two-tier cache (in-memory LRU + disk) that survives ComfyUI restarts. GPU execution scales with your card.
+At 512×512 on CPU: ~3ms first run, **~0.7ms cached**. Compilation results are stored in a two-tier cache (in-memory LRU + disk) that survives ComfyUI restarts. GPU execution scales with your card. Optional `torch.compile` support provides additional acceleration for repeated execution.
 
 ---
 

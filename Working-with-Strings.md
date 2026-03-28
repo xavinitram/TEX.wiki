@@ -108,6 +108,8 @@ int i = to_int("42");                     // 42
 | `lower(s)` | `string → string` | Convert to lowercase |
 | `upper(s)` | `string → string` | Convert to uppercase |
 | `strip(s)` | `string → string` | Remove leading/trailing whitespace |
+| `lstrip(s)` | `string → string` | Remove leading whitespace only |
+| `rstrip(s)` | `string → string` | Remove trailing whitespace only |
 
 ```c
 @OUT = lower(strip(@tag));    // normalize a tag
@@ -122,11 +124,16 @@ int i = to_int("42");                     // 42
 | `startswith(s, prefix)` | `string, string → float` | 1.0/0.0 | Prefix check |
 | `endswith(s, suffix)` | `string, string → float` | 1.0/0.0 | Suffix check |
 | `find(s, sub)` | `string, string → float` | Index or -1.0 | Position of sub |
+| `count(s, sub)` | `string, string → float` | count | Number of occurrences of sub |
+| `matches(s, pattern)` | `string, string → float` | 1.0/0.0 | True if regex pattern matches |
+| `char_at(s, index)` | `string, int → string` | character | Character at 0-based index |
 
 ```c
 float has_tag = contains(@prompt, "portrait");
 float is_png  = endswith(@filename, ".png");
 float pos     = find(@text, "error");        // -1.0 if not found
+float n       = count(@text, "the");         // count occurrences
+float ok      = matches(@name, "^img_\\d+$"); // regex check
 ```
 
 ### Manipulation
@@ -137,11 +144,34 @@ float pos     = find(@text, "error");        // -1.0 if not found
 | `substr(s, start)` | `string, number → string` | Substring from start |
 | `substr(s, start, len)` | `string, number, number → string` | Substring with length limit |
 | `sanitize_filename(s)` | `string → string` | Remove characters illegal in filenames |
+| `split(s, sep)` | `string, string → string[]` | Split string into array by separator |
+| `pad_left(s, len, char)` | `string, int, string → string` | Pad on the left to given length |
+| `pad_right(s, len, char)` | `string, int, string → string` | Pad on the right to given length |
+| `format(fmt, ...)` | `string, ... → string` | Format string with positional arguments |
+| `repeat(s, n)` | `string, int → string` | Repeat string n times |
+| `str_reverse(s)` | `string → string` | Reverse a string |
 
 ```c
 string clean = replace(@filename, " ", "_");     // spaces → underscores
 string ext   = substr(@filename, find(@filename, "."));   // extract extension
 string safe  = sanitize_filename(@path);
+string padded = pad_left(str(fi), 4, "0");       // "0001", "0042", etc.
+string[] parts = split(@tags, ",");              // split comma-separated tags
+```
+
+---
+
+### Hash functions
+
+| Function | Signature | Description |
+|----------|-----------|-------------|
+| `hash(s)` | `string → string` | SHA-256 hash of string |
+| `hash_float(s)` | `string → float` | Numeric hash in range [0.0, 1.0) |
+| `hash_int(s)` | `string → int` | Integer hash |
+
+```c
+string h = hash(@input);              // deterministic hash
+float seed = hash_float(@filename);   // pseudo-random seed from filename
 ```
 
 ---

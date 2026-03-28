@@ -31,11 +31,21 @@ Variables must be declared before use. Re-declaring the same name in the same sc
 
 Valid identifiers: letters, digits, underscores. Must start with a letter or underscore.
 
+### `const` qualifier
+
+Use `const` to declare read-only variables. The type checker rejects reassignment or channel modification of `const` variables:
+
+```c
+const float PI2 = 6.28;
+const vec3 white = vec3(1.0);
+// PI2 = 7.0;     // ✗ — compile error: cannot reassign const
+```
+
 ### Reserved names
 
 These names are pre-defined as built-in variables and cannot be declared:
 
-`ix`, `iy`, `iw`, `ih`, `u`, `v`, `fi`, `fn`, `ic`, `PI`, `E`
+`ix`, `iy`, `iw`, `ih`, `u`, `v`, `px`, `py`, `fi`, `fn`, `ic`, `PI`, `TAU`, `E`
 
 See [Built-in Variables](Language-Basics#built-in-variables) below.
 
@@ -47,6 +57,7 @@ See [Built-in Variables](Language-Basics#built-in-variables) below.
 |------|-------------|
 | `float` | Scalar floating-point — per-pixel tensor |
 | `int` | Integer — per-pixel tensor (stored as float internally) |
+| `vec2` | 2-component vector (UV, XY) |
 | `vec3` | 3-component vector (RGB, XYZ) |
 | `vec4` | 4-component vector (RGBA, XYZW) |
 | `mat3` | 3×3 matrix — **internal computation only** |
@@ -139,16 +150,21 @@ vec3 flip = @image.bgr;    // reversed channels → vec3
 vec4 rev  = @image.abgr;   // reversed with alpha first → vec4
 ```
 
-Two-channel swizzles are supported: `.rg`, `.rb`, `.gb`, `.xy`, `.xz`, `.yz`, etc.
+Two-channel swizzles return `vec2`: `.rg`, `.rb`, `.gb`, `.xy`, `.xz`, `.yz`, etc.
 
 ### Channel assignment
 
-You can write to individual channels of an output binding:
+You can write to individual channels or multi-channel swizzles:
 
 ```c
 @OUT.r = luma(@image);   // set red channel only
 @OUT.g = 0.5;
 @OUT.b = 1.0;
+
+// Multi-channel assignment
+vec4 c = vec4(0.0);
+c.rgb = vec3(1.0, 0.5, 0.25);   // set RGB, preserve alpha
+c.xy = vec2(0.5, 0.8);          // set first two channels
 ```
 
 ---
@@ -209,7 +225,7 @@ Common pattern — box blur:
 
 ```c
 i$radius = 2;
-vec4 total = vec4(0.0, 0.0, 0.0, 0.0);
+vec3 total = vec3(0.0);
 float count = 0.0;
 
 for (int dy = -$radius; dy <= $radius; dy++) {
@@ -237,8 +253,11 @@ These are pre-defined in every TEX program that processes images or latents.
 | `ih` | float | Image height in pixels |
 | `fi` | float | Frame/batch index, 0 → B-1 (per-pixel — each pixel knows its frame) |
 | `fn` | float | Total frames/batch count (scalar) |
+| `px` | float | Pixel step in UV space: 1.0 / iw |
+| `py` | float | Pixel step in UV space: 1.0 / ih |
 | `ic` | float | Latent channel count (4 for SD1.5/SDXL, 16 for SD3, 0 for non-latent) |
 | `PI` | float | 3.14159… |
+| `TAU` | float | 6.28318… (2π) |
 | `E` | float | 2.71828… |
 
 **Gotcha:** `v` (normalized Y) is always defined. Declaring `float v = ...;` will raise a "variable already declared" error. Use `val`, `value`, or any other name instead. Same for all other built-ins.
@@ -250,6 +269,9 @@ These are pre-defined in every TEX program that processes images or latents.
 ### Vector constructors
 
 ```c
+vec2(x, y)             // two floats
+vec2(1.0)              // broadcast scalar → vec2(1.0, 1.0)
+
 vec3(x, y, z)          // three floats
 vec3(1.0)              // broadcast scalar → vec3(1.0, 1.0, 1.0)
 
@@ -285,4 +307,4 @@ float x = 0.5    // ✗ — missing semicolon
 
 - [Inputs, Outputs, and Parameters](Inputs-Outputs-and-Parameters) — `@` bindings and `$` parameters
 - [Type Reference](Type-Reference) — promotion rules, type inference
-- [Function Reference](Function-Reference) — all 79 built-in functions
+- [Function Reference](Function-Reference) — all 123 built-in functions

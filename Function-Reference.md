@@ -1,6 +1,6 @@
 # Function Reference
 
-Complete reference for all 79 built-in TEX functions, grouped by category. Each entry shows the signature, return type, and a brief description.
+Complete reference for all 123 built-in TEX functions, grouped by category. Each entry shows the signature, return type, and a brief description.
 
 **Return type notation:** `→ T` means the function always returns type T. `→ same` means the return type matches the first argument's type. `→ promoted` means the return type is the promoted type across all arguments.
 
@@ -22,6 +22,7 @@ These functions work element-wise on any numeric type (float, int, vec3, vec4).
 | `sinh(x)` | float/vec | → same | Hyperbolic sine |
 | `cosh(x)` | float/vec | → same | Hyperbolic cosine |
 | `tanh(x)` | float/vec | → same | Hyperbolic tangent |
+| `sincos(x)` | float | → vec2 | Returns vec2(sin(x), cos(x)) — both in one call |
 | `sqrt(x)` | float/vec | → same | Square root. NaN for x < 0 |
 | `pow(x, y)` | float/vec, float/vec | → same | x raised to the power y |
 | `pow2(x)` | float/vec | → same | 2^x (two to the power x) |
@@ -35,6 +36,7 @@ These functions work element-wise on any numeric type (float, int, vec3, vec4).
 | `floor(x)` | float/vec | → same | Round toward −∞ |
 | `ceil(x)` | float/vec | → same | Round toward +∞ |
 | `round(x)` | float/vec | → same | Round to nearest integer |
+| `trunc(x)` | float/vec | → same | Truncate toward zero: `trunc(-2.7)` → `-2.0` |
 | `fract(x)` | float/vec | → same | Fractional part: x − floor(x) |
 | `mod(x, y)` | float/vec, float/vec | → same | x modulo y (same as `x % y`) |
 | `hypot(x, y)` | float, float | → same | sqrt(x² + y²), numerically stable |
@@ -131,14 +133,18 @@ hsv.r = fract(hsv.r + 0.1);    // shift hue by 0.1
 
 ## Spatial sampling
 
-All sampling functions return `vec4`. Out-of-bounds coordinates clamp to the image edge.
+All sampling functions return the same type as the input image. Out-of-bounds coordinates clamp to the image edge.
 
 | Function | Signature | Returns | Description |
 |----------|-----------|---------|-------------|
-| `fetch(@A, px, py)` | binding, int, int | → vec4 | Nearest-neighbor at pixel coordinates |
-| `sample(@A, u, v)` | binding, float, float | → vec4 | Bilinear at UV [0, 1] |
-| `sample_cubic(@A, u, v)` | binding, float, float | → vec4 | Catmull-Rom bicubic at UV [0, 1] |
-| `sample_lanczos(@A, u, v)` | binding, float, float | → vec4 | Lanczos-3 at UV [0, 1] |
+| `fetch(@A, px, py)` | binding, int, int | → same | Nearest-neighbor at pixel coordinates |
+| `sample(@A, u, v)` | binding, float, float | → same | Bilinear at UV [0, 1] |
+| `sample_cubic(@A, u, v)` | binding, float, float | → same | Catmull-Rom bicubic at UV [0, 1] |
+| `sample_lanczos(@A, u, v)` | binding, float, float | → same | Lanczos-3 at UV [0, 1] |
+| `sample_mip(@A, u, v, lod)` | binding, float, float, float | → same | Mipmap sampling with LOD. 0 = full res, 1 = half, etc. Trilinear between levels |
+| `sample_mip_gauss(@A, u, v, lod)` | binding, float, float, float | → same | Gaussian-prefiltered mipmap. Smoother pyramid than `sample_mip` |
+| `gauss_blur(@A, sigma)` | binding, float | → same | Separable Gaussian blur. Kernel radius ≈ 3×sigma pixels |
+| `sample_grad(@A, u, v)` | binding, float, float | → vec2 | Luminance gradient via central differences. Returns vec2(∂x, ∂y) |
 
 ---
 
@@ -146,8 +152,8 @@ All sampling functions return `vec4`. Out-of-bounds coordinates clamp to the ima
 
 | Function | Signature | Returns | Description |
 |----------|-----------|---------|-------------|
-| `fetch_frame(@A, frame, px, py)` | binding, int, int, int | → vec4 | Nearest-neighbor from a specific frame |
-| `sample_frame(@A, frame, u, v)` | binding, int, float, float | → vec4 | Bilinear from a specific frame |
+| `fetch_frame(@A, frame, px, py)` | binding, int, int, int | → same | Nearest-neighbor from a specific frame |
+| `sample_frame(@A, frame, u, v)` | binding, int, float, float | → same | Bilinear from a specific frame |
 
 Frame indices clamp to `[0, B-1]`. Safe to use on single-frame images.
 
@@ -155,14 +161,51 @@ Frame indices clamp to `[0, B-1]`. Safe to use on single-frame images.
 
 ## Noise
 
+All noise functions accept an optional `z` parameter for 3D evaluation: `perlin(x, y, z)`, `fbm(x, y, z, octaves)`, etc. 2D calls remain backward compatible.
+
 | Function | Signature | Returns | Description |
 |----------|-----------|---------|-------------|
-| `perlin(x, y)` | float, float | → float | 2D Perlin gradient noise, range [−1, 1] |
-| `simplex(x, y)` | float, float | → float | 2D Simplex noise, range [−1, 1], fewer artifacts |
-| `fbm(x, y, octaves)` | float, float, int | → float | Fractional Brownian Motion (multi-octave Perlin), octaves 1–10 |
+| `perlin(x, y [,z])` | float, float [,float] | → float | Perlin gradient noise, range [−1, 1] |
+| `simplex(x, y [,z])` | float, float [,float] | → float | Simplex noise, range [−1, 1], fewer artifacts |
+| `fbm(x, y [,z], octaves)` | float, float [,float], int | → float | Fractional Brownian Motion (multi-octave Perlin), octaves 1–10 |
+| `worley_f1(x, y [,z])` | float, float [,float] | → float | Worley (cell) noise — distance to nearest cell center |
+| `worley_f2(x, y [,z])` | float, float [,float] | → float | Worley noise — distance to second-nearest cell center |
+| `voronoi(x, y [,z])` | float, float [,float] | → float | Voronoi cell ID noise |
+| `curl(x, y [,z])` | float, float [,float] | → vec2/vec3 | Divergence-free flow field. Returns vec2 in 2D, vec3 in 3D |
+| `ridged(x, y [,z], octaves)` | float, float [,float], int | → float | Ridged FBM variant — sharp ridges |
+| `billow(x, y [,z], octaves)` | float, float [,float], int | → float | Billow FBM variant — cloud-like soft billows |
+| `turbulence(x, y [,z], octaves)` | float, float [,float], int | → float | Turbulence FBM variant — absolute-value Perlin |
+| `flow(x, y [,z], octaves)` | float, float [,float], int | → float | Flow noise — time-varying domain-warped Perlin |
+| `alligator(x, y [,z])` | float, float [,float] | → float | Alligator noise — layered cell noise with ridge accumulation |
 
 Scale inputs by frequency: `perlin(u * 8.0, v * 8.0)` gives 8× detail.
 Remap output to [0, 1]: `n * 0.5 + 0.5`.
+
+---
+
+## SDF primitives
+
+Signed distance field functions return the signed distance from a point to a shape (negative inside, positive outside).
+
+| Function | Signature | Returns | Description |
+|----------|-----------|---------|-------------|
+| `sdf_circle(px, py, radius)` | float, float, float | → float | Distance to circle centered at origin |
+| `sdf_box(px, py, half_w, half_h)` | float, float, float, float | → float | Distance to axis-aligned box centered at origin |
+| `sdf_line(px, py, ax, ay, bx, by)` | 6 floats | → float | Distance to line segment from (ax,ay) to (bx,by) |
+| `sdf_polygon(px, py, radius, sides)` | float, float, float, int | → float | Distance to regular polygon (sides ≥ 3) |
+
+Combine SDFs using standard math: `min(a, b)` for union, `max(a, b)` for intersection, `max(a, -b)` for subtraction. Use `smin`/`smax` for smooth blending.
+
+---
+
+## Smooth blending
+
+| Function | Signature | Returns | Description |
+|----------|-----------|---------|-------------|
+| `smin(a, b, k)` | float, float, float | → float | Polynomial smooth minimum with radius k |
+| `smax(a, b, k)` | float, float, float | → float | Polynomial smooth maximum with radius k |
+
+Useful for organic blending of SDF shapes. Larger `k` values produce a wider blend region.
 
 ---
 
@@ -199,6 +242,20 @@ Results broadcast back to full `[B, H, W, C]` for use in per-pixel expressions.
 | `to_int(s)` | string | → int | Parse integer |
 | `to_float(s)` | string | → float | Parse float |
 | `sanitize_filename(s)` | string | → string | Remove illegal filename characters |
+| `split(s, sep)` | string, string | → string array | Split string by separator |
+| `lstrip(s)` | string | → string | Remove leading whitespace |
+| `rstrip(s)` | string | → string | Remove trailing whitespace |
+| `pad_left(s, len, char)` | string, int, string | → string | Pad string on the left to given length |
+| `pad_right(s, len, char)` | string, int, string | → string | Pad string on the right to given length |
+| `format(fmt, ...)` | string, ... | → string | Format string with positional arguments |
+| `repeat(s, n)` | string, int | → string | Repeat string n times |
+| `str_reverse(s)` | string | → string | Reverse a string |
+| `count(s, sub)` | string, string | → float | Count occurrences of sub in s |
+| `matches(s, pattern)` | string, string | → float | 1.0 if regex pattern matches, else 0.0 |
+| `char_at(s, index)` | string, int | → string | Character at index (0-based) |
+| `hash(s)` | string | → string | SHA-256 hash of string |
+| `hash_float(s)` | string | → float | Numeric hash of string (0.0–1.0) |
+| `hash_int(s)` | string | → int | Integer hash of string |
 
 ---
 
@@ -222,11 +279,13 @@ Note: `len()` works on both strings and arrays — the argument type determines 
 
 ## Quick find: functions by task
 
-**Blur / filter:** `fetch`, `sort`, `median`
-**Noise / procedural:** `perlin`, `simplex`, `fbm`
+**Blur / filter:** `fetch`, `gauss_blur`, `sample_mip`, `sample_mip_gauss`, `sort`, `median`
+**Noise / procedural:** `perlin`, `simplex`, `fbm`, `worley_f1`, `worley_f2`, `voronoi`, `curl`, `ridged`, `billow`, `turbulence`, `flow`, `alligator`
+**SDF / shapes:** `sdf_circle`, `sdf_box`, `sdf_line`, `sdf_polygon`, `smin`, `smax`
 **Color grading:** `luma`, `rgb2hsv`, `hsv2rgb`, `lerp`, `clamp`, `fit`, `smoothstep`
-**Sampling / warp:** `sample`, `sample_cubic`, `sample_lanczos`
+**Sampling / warp:** `sample`, `sample_cubic`, `sample_lanczos`, `sample_mip`, `sample_grad`
 **Temporal:** `fetch_frame`, `sample_frame`
-**Image stats:** `img_mean`, `img_min`, `img_max`
-**String handling:** `str`, `replace`, `lower`, `upper`, `strip`, `join`, `sanitize_filename`
-**Safe math:** `spow`, `sdiv`, `clamp`, `max`
+**Image stats:** `img_mean`, `img_min`, `img_max`, `img_sum`, `img_median`
+**String handling:** `str`, `replace`, `lower`, `upper`, `strip`, `split`, `join`, `format`, `sanitize_filename`, `matches`
+**Array operations:** `sort`, `reverse`, `arr_sum`, `arr_min`, `arr_max`, `arr_avg`, `median`
+**Safe math:** `spow`, `sdiv`, `isnan`, `isinf`, `clamp`, `max`

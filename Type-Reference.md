@@ -47,6 +47,22 @@ float result = n + f;   // n promotes to float → 3.0 + 0.5
 
 ## Vector types
 
+### `vec2`
+
+A 2-component vector. Used for UV coordinates, 2D directions, and as the return type of `sincos()`, `curl()` (2D), and `.xy`/`.rg` swizzles.
+
+```c
+vec2 uv     = vec2(u, v);
+vec2 offset = vec2(0.01, -0.02);
+vec2 sc     = sincos(angle);    // vec2(sin, cos)
+```
+
+Constructors:
+- `vec2(x, y)` — two explicit values
+- `vec2(scalar)` — broadcast: `vec2(0.5)` = `vec2(0.5, 0.5)`
+
+**Output:** Produces an **IMAGE** output socket (auto-padded to 3 channels).
+
 ### `vec3`
 
 A 3-component vector. Typically represents RGB color, but can hold any 3D data.
@@ -81,13 +97,22 @@ Constructors:
 
 **Output:** Produces an **IMAGE** socket normally. Produces a **LATENT** socket when any input to the node is a LATENT tensor.
 
-### Promotion: float → vec3 / vec4
+### Promotion: float → vec2 → vec3 → vec4
 
-Scalars automatically broadcast to vector shapes in expressions:
+Scalars and smaller vectors automatically promote to larger vector shapes:
 
 ```c
 vec3 result = @image * 0.5;    // 0.5 broadcasts to vec3(0.5, 0.5, 0.5)
 vec4 bright = @image + 0.1;    // adds 0.1 to all channels
+vec3 from2  = some_vec2;       // vec2 promotes to vec3 with z = 0.0
+```
+
+### Promotion: vec2 → vec3
+
+`vec2` promotes to `vec3` with zero-padding:
+
+```c
+vec3 result = some_vec2;   // z becomes 0.0
 ```
 
 ### Promotion: vec3 → vec4
@@ -140,7 +165,7 @@ string tags[] = {"a", "b", "c"};      // string array, initialized
 float values[] = {1.0, 2.0, 3.0};     // float array, initialized
 ```
 
-- Element types: `float`, `int`, `vec3`, `vec4`, `string`
+- Element types: `float`, `int`, `vec2`, `vec3`, `vec4`, `string`
 - Maximum **1024 elements**
 - Arrays are always fixed size — you cannot resize them
 - Out-of-bounds access is **clamped**, not an error
@@ -174,10 +199,13 @@ See [Vectors, Arrays, and Matrices](Vectors-Arrays-and-Matrices) for full covera
 | From | To | How |
 |------|----|-----|
 | `int` | `float` | Implicit, always |
+| `float` | `vec2` | Broadcast to all channels |
 | `float` | `vec3` | Broadcast to all channels |
 | `float` | `vec4` | Broadcast to all channels |
+| `vec2` | `vec3` | Zero-pads z = 0.0 |
 | `vec3` | `vec4` | Adds alpha = 1.0 |
 | `vec4` | `vec3` | Via `.rgb` swizzle **only** |
+| `vec3` | `vec2` | Via `.xy` / `.rg` swizzle **only** |
 | `string` | any numeric | Via `to_float()` / `to_int()` **only** |
 | any numeric | `string` | Via `str()` **only** |
 
@@ -189,6 +217,7 @@ When you write to `@name`, TEX infers the ComfyUI output type:
 
 | Assigned TEX type | ComfyUI type | Notes |
 |-------------------|-------------|-------|
+| `vec2` | IMAGE | Auto-padded to 3 channels |
 | `vec3` | IMAGE | RGB, `[B,H,W,3]` |
 | `vec4` | IMAGE | Alpha is dropped to 3 channels |
 | `vec4` | LATENT | Only when a LATENT input is connected |

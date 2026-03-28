@@ -54,6 +54,7 @@ TEX automatically infers the ComfyUI output type from the TEX type of the assign
 
 | TEX type assigned | ComfyUI output type |
 |-------------------|---------------------|
+| `vec2` | IMAGE (auto-padded to 3 channels) |
 | `vec3` | IMAGE |
 | `vec4` (no latent inputs) | IMAGE |
 | `vec4` (any latent input connected) | LATENT |
@@ -160,7 +161,7 @@ TEX derives output resolution from connected input tensors. If you write procedu
 The output will be 1×1 because there are no inputs to measure. To set the resolution, connect a "reference" image and read it (even if you don't use its value):
 
 ```c
-vec4 _ref = @ref;         // connects @ref for resolution; value is unused
+vec3 _ref = @ref;         // connects @ref for resolution; value is unused
 @OUT = vec3(u, v, 0.5);  // now outputs at @ref's resolution
 ```
 
