@@ -1,6 +1,6 @@
 # Troubleshooting
 
-Common errors, confusing behaviors, and how to fix them. Red text on a TEX node means something went wrong — read the message, it includes line and column numbers.
+Common errors, confusing behaviors, and how to fix them. Red text on a TEX node means something went wrong  --  read the message, it includes line and column numbers.
 
 ---
 
@@ -11,7 +11,7 @@ Common errors, confusing behaviors, and how to fix them. Red text on a TEX node 
 Every statement in TEX requires a semicolon at the end.
 
 ```c
-float x = 0.5    // ✗ — missing semicolon
+float x = 0.5    // ✗  --  missing semicolon
 float x = 0.5;   // ✓
 ```
 
@@ -20,7 +20,7 @@ float x = 0.5;   // ✓
 Often caused by a typo in a type name, operator, or forgotten closing brace.
 
 ```c
-float x = 0,5;   // ✗ — comma instead of dot
+float x = 0,5;   // ✗  --  comma instead of dot
 float x = 0.5;   // ✓
 ```
 
@@ -42,9 +42,9 @@ Block comments must be closed:
 You're assigning a vector where a scalar is expected. Use channel access to extract a single value:
 
 ```c
-float x = @image;       // ✗ — image is vec4, not float
-float x = @image.r;     // ✓ — single channel
-float x = luma(@image); // ✓ — scalar brightness
+float x = @image;       // ✗  --  image is vec4, not float
+float x = @image.r;     // ✓  --  single channel
+float x = luma(@image); // ✓  --  scalar brightness
 ```
 
 ### `Vector constructor arguments must be scalar`
@@ -52,9 +52,9 @@ float x = luma(@image); // ✓ — scalar brightness
 `vec3()` and `vec4()` take scalar arguments. You can't pass a vec3 to a vec3 constructor directly:
 
 ```c
-vec3 bad  = vec3(@image);          // ✗ — @image is vec3/vec4
-vec3 good = @image.rgb;            // ✓ — swizzle
-vec4 p    = vec4(@rgb.r, @rgb.g, @rgb.b, 1.0);  // ✓ — explicit channels
+vec3 bad  = vec3(@image);          // ✗  --  @image is vec3/vec4
+vec3 good = @image.rgb;            // ✓  --  swizzle
+vec4 p    = vec4(@rgb.r, @rgb.g, @rgb.b, 1.0);  // ✓  --  explicit channels
 ```
 
 Exception: the single-argument broadcast form `vec3(1.0)` is valid.
@@ -64,9 +64,9 @@ Exception: the single-argument broadcast form `vec3(1.0)` is valid.
 Strings and numbers do not coerce automatically. Convert explicitly:
 
 ```c
-string s = "val_" + 42;           // ✗ — can't + string and int
+string s = "val_" + 42;           // ✗  --  can't + string and int
 string s = "val_" + str(42);      // ✓
-float f = @str_input + 1.0;       // ✗ — can't add string and float
+float f = @str_input + 1.0;       // ✗  --  can't add string and float
 float f = to_float(@str_input) + 1.0;  // ✓
 ```
 
@@ -75,8 +75,8 @@ float f = to_float(@str_input) + 1.0;  // ✓
 Matrices are internal only. Extract the result before outputting:
 
 ```c
-@OUT = my_mat;               // ✗ — matrix not a valid output
-@OUT = my_mat * @image.rgb;  // ✓ — output the transformed vector
+@OUT = my_mat;               // ✗  --  matrix not a valid output
+@OUT = my_mat * @image.rgb;  // ✓  --  output the transformed vector
 ```
 
 ---
@@ -88,8 +88,8 @@ Matrices are internal only. Extract the result before outputting:
 Built-in variables are pre-defined in every TEX program. You cannot redeclare them:
 
 ```c
-float v = 0.0;    // ✗ — 'v' is the built-in normalized Y coordinate
-float val = 0.0;  // ✓ — pick a different name
+float v = 0.0;    // ✗  --  'v' is the built-in normalized Y coordinate
+float val = 0.0;  // ✓  --  pick a different name
 ```
 
 **Full list of reserved names:** `ix`, `iy`, `u`, `v`, `iw`, `ih`, `px`, `py`, `fi`, `fn`, `ic`, `PI`, `TAU`, `E`
@@ -99,9 +99,9 @@ float val = 0.0;  // ✓ — pick a different name
 Variable used before declaration, or a typo in the name:
 
 ```c
-@OUT = result;              // ✗ — 'result' not declared
+@OUT = result;              // ✗  --  'result' not declared
 float result = luma(@image);
-@OUT = result;              // ✓ — declare first, use second
+@OUT = result;              // ✓  --  declare first, use second
 ```
 
 ### `Variable 'x' already declared`
@@ -110,8 +110,8 @@ Redeclaring in the same scope:
 
 ```c
 float x = 0.0;
-float x = 1.0;   // ✗ — already declared in this scope
-x = 1.0;         // ✓ — assignment (not declaration)
+float x = 1.0;   // ✗  --  already declared in this scope
+x = 1.0;         // ✓  --  assignment (not declaration)
 ```
 
 ---
@@ -167,8 +167,8 @@ vec3 _ref = @ref;        // connect any image to @ref
 
 ```c
 @mask = step($threshold, luma(@image));
-// If all black: threshold too high — lower it
-// If all white: threshold too low — raise it
+// If all black: threshold too high  --  lower it
+// If all white: threshold too low  --  raise it
 // For soft transitions: use smoothstep instead
 ```
 
@@ -189,8 +189,8 @@ TEX outputs LATENT only when **both**:
 2. The output expression is `vec4`
 
 ```c
-@OUT = @latent.rgb;     // ✗ — vec3 → IMAGE (wrong)
-@OUT = @latent * 1.1;   // ✓ — vec4 → LATENT (correct, latent is vec4)
+@OUT = @latent.rgb;     // ✗  --  vec3 -> IMAGE (wrong)
+@OUT = @latent * 1.1;   // ✓  --  vec4 -> LATENT (correct, latent is vec4)
 ```
 
 ---
@@ -203,14 +203,14 @@ TEX's `if/else` is vectorized via `torch.where`. Both branches run for all pixel
 
 - Expensive operations in both branches both incur cost
 - Code in either branch that errors will error on all pixels (not just the selected ones)
-- This is **by design** — it's what enables GPU efficiency
+- This is **by design**  --  it's what enables GPU efficiency
 
 ### `for` loop seems slow / hits an error
 
 For loops have a maximum of 1024 iterations. Very large loop counts are an error. For large convolutions, consider whether you can reformulate the problem.
 
 ```c
-for (int i = 0; i < 10000; i++) { ... }  // ✗ — exceeds 1024
+for (int i = 0; i < 10000; i++) { ... }  // ✗  --  exceeds 1024
 ```
 
 ### Array index out of bounds is silent
@@ -219,7 +219,7 @@ Out-of-bounds array access clamps to `[0, size-1]` without an error. If your res
 
 ### `v` conflict with VEX / other shading languages
 
-In VEX and other contexts, `v` often refers to a surface normal or velocity. In TEX, `v` is the normalized Y coordinate (0→1, top to bottom). Always declare your own variables with names that don't clash.
+In VEX and other contexts, `v` often refers to a surface normal or velocity. In TEX, `v` is the normalized Y coordinate (0->1, top to bottom). Always declare your own variables with names that don't clash.
 
 ---
 
@@ -227,7 +227,7 @@ In VEX and other contexts, `v` often refers to a surface normal or velocity. In 
 
 ### First run is very slow with `torch_compile`
 
-The `torch_compile` mode has a one-time tracing overhead (1–5 seconds on first call). Subsequent runs are faster. This is expected behavior.
+The `torch_compile` mode has a one-time tracing overhead (1 - 5 seconds on first call). Subsequent runs are faster. This is expected behavior.
 
 ### `torch_compile` errors on Windows
 

@@ -31,7 +31,7 @@ float gray = luma(@image);
 @OUT = 1.0 - @image;
 ```
 
-**What this teaches:** Vector subtraction broadcasts — `1.0 - vec3` works element-wise.
+**What this teaches:** Vector subtraction broadcasts  --  `1.0 - vec3` works element-wise.
 
 ---
 
@@ -449,7 +449,7 @@ s$suffix = ".png";
 
 ## Related pages
 
-- [Working with Images](Working-with-Images) — deeper image processing coverage
-- [Sampling, Noise, and Color](Sampling-Noise-and-Color) — noise and sampling functions
-- [Batch and Temporal Processing](Batch-and-Temporal-Processing) — temporal effects
-- [Vectors, Arrays, and Matrices](Vectors-Arrays-and-Matrices) — array-based filters
+- [Working with Images](Working-with-Images)  --  deeper image processing coverage
+- [Sampling, Noise, and Color](Sampling-Noise-and-Color)  --  noise and sampling functions
+- [Batch and Temporal Processing](Batch-and-Temporal-Processing)  --  temporal effects
+- [Vectors, Arrays, and Matrices](Vectors-Arrays-and-Matrices)  --  array-based filters

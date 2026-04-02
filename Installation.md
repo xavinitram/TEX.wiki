@@ -1,6 +1,6 @@
 # Installation
 
-TEX has no additional dependencies beyond PyTorch — everything it needs ships with a standard ComfyUI install.
+TEX has no additional dependencies beyond PyTorch  --  everything it needs ships with a standard ComfyUI install.
 
 ---
 
@@ -14,7 +14,7 @@ Both Python and PyTorch are included in the standard ComfyUI installers.
 
 ---
 
-## Option 1 — ComfyUI Manager (recommended)
+## Option 1  --  ComfyUI Manager (recommended)
 
 1. Open ComfyUI Manager
 2. Search for **TEX Wrangle**
@@ -23,7 +23,7 @@ Both Python and PyTorch are included in the standard ComfyUI installers.
 
 ---
 
-## Option 2 — Git clone
+## Option 2  --  Git clone
 
 ```bash
 cd ComfyUI/custom_nodes
@@ -34,7 +34,7 @@ Restart ComfyUI after cloning.
 
 ---
 
-## Option 3 — Manual download
+## Option 3  --  Manual download
 
 1. Download the repository as a ZIP from GitHub
 2. Extract into `ComfyUI/custom_nodes/TEX_Wrangle/`
@@ -52,7 +52,7 @@ After restarting, right-click the ComfyUI canvas and look for **TEX Wrangle** un
 
 1. Add a **TEX Wrangle** node
 2. Connect an image source to the `image` input socket
-3. The default code does a grayscale conversion — queue the prompt
+3. The default code does a grayscale conversion  --  queue the prompt
 4. You should see output
 
 The **?** button on the node opens an in-node quick reference card covering all built-in functions and variables.
@@ -63,7 +63,7 @@ The **?** button on the node opens an in-node quick reference card covering all 
 
 ### GPU (CUDA)
 
-Set **device** to `cuda` on the TEX node, or leave it on `auto` — TEX will follow the device of its input tensors. No extra setup needed.
+Set **device** to `cuda` on the TEX node, or leave it on `auto`  --  TEX will follow the device of its input tensors. No extra setup needed.
 
 ### torch.compile on Windows
 

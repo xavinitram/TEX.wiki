@@ -32,7 +32,7 @@ float gray = luma(@image);
 @luminance = gray;           // also outputs as MASK
 ```
 
-`luma()` computes perceptual luminance: `0.2126·R + 0.7152·G + 0.0722·B`.
+`luma()` computes perceptual luminance: `0.2126*R + 0.7152*G + 0.0722*B`.
 
 ### Invert
 
@@ -76,7 +76,7 @@ Or use a mask to control the blend per-pixel:
 @OUT = lerp(@base, @overlay, @blend_mask);
 ```
 
-(`lerp` and `mix` are aliases — they are identical.)
+(`lerp` and `mix` are aliases  --  they are identical.)
 
 ### Channel operations
 
@@ -111,7 +111,7 @@ float gray = luma(@image);
 
 TEX provides two functions for reading neighboring pixels:
 
-### `fetch(@image, px, py)` — nearest neighbor at integer pixel coords
+### `fetch(@image, px, py)`  --  nearest neighbor at integer pixel coords
 
 ```c
 vec3 left  = fetch(@image, ix - 1, iy);
@@ -120,7 +120,7 @@ vec3 right = fetch(@image, ix + 1, iy);
 
 Out-of-bounds coordinates are clamped to the image edge. Use `ix` and `iy` as the pixel cursor.
 
-### `sample(@image, u, v)` — bilinear at normalized UV coords
+### `sample(@image, u, v)`  --  bilinear at normalized UV coords
 
 ```c
 float offset = 0.01;
@@ -226,7 +226,7 @@ vec3 shifted_hsv = vec3(fract(hsv.r + $shift), hsv.g, hsv.b);
 @OUT = hsv2rgb(shifted_hsv);
 ```
 
-`hsv.r` is the hue channel in this example — `.r` just means "first component."
+`hsv.r` is the hue channel in this example  --  `.r` just means "first component."
 
 ---
 
@@ -290,7 +290,7 @@ float sv = (cx * sinA + cy * cosA) + 0.5;
 For generated images, connect a reference image to set resolution:
 
 ```c
-vec3 _ref = @ref;          // resolution anchor — value unused
+vec3 _ref = @ref;          // resolution anchor  --  value unused
 @OUT = vec3(u, v, 1.0 - u);   // UV gradient
 ```
 
@@ -298,7 +298,7 @@ vec3 _ref = @ref;          // resolution anchor — value unused
 
 ## Related pages
 
-- [Sampling, Noise, and Color](Sampling-Noise-and-Color) — sampling functions, noise, HSV
-- [Vectors, Arrays, and Matrices](Vectors-Arrays-and-Matrices) — median filters, array operations
-- [Batch and Temporal Processing](Batch-and-Temporal-Processing) — multi-frame effects
-- [Function Reference](Function-Reference) — complete function list
+- [Sampling, Noise, and Color](Sampling-Noise-and-Color)  --  sampling functions, noise, HSV
+- [Vectors, Arrays, and Matrices](Vectors-Arrays-and-Matrices)  --  median filters, array operations
+- [Batch and Temporal Processing](Batch-and-Temporal-Processing)  --  multi-frame effects
+- [Function Reference](Function-Reference)  --  complete function list

@@ -1,6 +1,6 @@
 # Vectors, Arrays, and Matrices
 
-This page covers `vec2`, `vec3`, `vec4`, fixed-size arrays, and matrices (`mat3`, `mat4`) — including how to use them effectively in image processing.
+This page covers `vec2`, `vec3`, `vec4`, fixed-size arrays, and matrices (`mat3`, `mat4`)  --  including how to use them effectively in image processing.
 
 ---
 
@@ -14,14 +14,14 @@ Vectors are the primary image data type. `vec2` holds two channels (UV, XY), `ve
 vec2 uv     = vec2(u, v);               // 2D coordinate
 vec3 color  = vec3(1.0, 0.0, 0.0);     // pure red
 vec4 pixel  = vec4(0.2, 0.4, 0.6, 1.0);
-vec3 gray   = vec3(0.5);               // broadcast → vec3(0.5, 0.5, 0.5)
+vec3 gray   = vec3(0.5);               // broadcast -> vec3(0.5, 0.5, 0.5)
 ```
 
-The promotion chain is `float → vec2 → vec3 → vec4` with zero-padding between sizes.
+The promotion chain is `float -> vec2 -> vec3 -> vec4` with zero-padding between sizes.
 
 ### Channel access
 
-Use `.r`, `.g`, `.b`, `.a` (color) or `.x`, `.y`, `.z`, `.w` (position) — they are equivalent:
+Use `.r`, `.g`, `.b`, `.a` (color) or `.x`, `.y`, `.z`, `.w` (position)  --  they are equivalent:
 
 ```c
 float red   = color.r;
@@ -38,12 +38,12 @@ float w = point.w;    // same as .a
 Select or reorder multiple channels at once:
 
 ```c
-vec3 rgb  = pixel.rgb;    // drop alpha → vec3
-vec4 full = pixel.rgba;   // identity → vec4
-vec3 flip = pixel.bgr;    // reverse RGB → vec3
-vec4 rev  = pixel.abgr;   // reverse with alpha first → vec4
+vec3 rgb  = pixel.rgb;    // drop alpha -> vec3
+vec4 full = pixel.rgba;   // identity -> vec4
+vec3 flip = pixel.bgr;    // reverse RGB -> vec3
+vec4 rev  = pixel.abgr;   // reverse with alpha first -> vec4
 
-// 2-channel swizzles → vec2
+// 2-channel swizzles -> vec2
 vec2 uv = pixel.rg;       // first two channels
 // rg, rb, ra, gr, gb, ga, br, bg, ba, ar, ag, ab
 // xy, xz, xw, yx, yz, yw, zx, zy, zw, wx, wy, wz
@@ -64,8 +64,8 @@ All operations are element-wise. A scalar broadcasts to all channels:
 vec3 darker = color * 0.5;          // scale all channels
 vec3 sum    = colorA + colorB;      // add per-channel
 vec3 blend  = lerp(a, b, 0.5);     // linear interpolate
-float mag   = length(direction);   // vector magnitude (→ float)
-float d     = dot(a, b);           // dot product (→ float)
+float mag   = length(direction);   // vector magnitude (-> float)
+float d     = dot(a, b);           // dot product (-> float)
 vec3 norm   = normalize(direction); // unit vector
 vec3 ref    = reflect(incident, normal);  // reflection
 ```
@@ -103,7 +103,7 @@ arr[0]    = 1.0;        // write
 arr[i]    = value;      // per-pixel indexing
 ```
 
-Out-of-bounds indices are **clamped** — `arr[-1]` reads `arr[0]`, `arr[100]` on a 5-element array reads `arr[4]`. No runtime errors.
+Out-of-bounds indices are **clamped**  --  `arr[-1]` reads `arr[0]`, `arr[100]` on a 5-element array reads `arr[4]`. No runtime errors.
 
 ### Array functions
 
@@ -121,7 +121,7 @@ Out-of-bounds indices are **clamped** — `arr[-1]` reads `arr[0]`, `arr[100]` o
 
 For vec3/vec4 arrays, `arr_sum`, `arr_min`, `arr_max`, `arr_avg`, and `median` operate per-channel.
 
-### Typical pattern — loop population
+### Typical pattern  --  loop population
 
 ```c
 float samples[5];
@@ -129,14 +129,14 @@ for (int i = 0; i < 5; i++) {
     samples[i] = fetch(@image, ix + i - 2, iy).r;
 }
 samples = sort(samples);
-float med = samples[2];    // median of 5 — index 2 for 0-indexed 5-element array
+float med = samples[2];    // median of 5  --  index 2 for 0-indexed 5-element array
 ```
 
 ---
 
 ## Median filter recipes
 
-### 3×3 median filter — channel arrays
+### 3×3 median filter  --  channel arrays
 
 ```c
 float r[9];
@@ -161,7 +161,7 @@ b = sort(b);
 @OUT = vec3(r[4], g[4], b[4]);   // index 4 = median of 9
 ```
 
-### 3×3 median filter — vec3 array (cleaner)
+### 3×3 median filter  --  vec3 array (cleaner)
 
 ```c
 vec3 samples[9];
@@ -175,7 +175,7 @@ for (int dy = -1; dy <= 1; dy++) {
 @OUT = median(samples);
 ```
 
-`median()` on a vec3 array computes the median per-channel — same result, much less code.
+`median()` on a vec3 array computes the median per-channel  --  same result, much less code.
 
 ### String array example
 
@@ -189,7 +189,7 @@ tags = sort(tags);
 
 ## Matrices
 
-`mat3` and `mat4` are 3×3 and 4×4 matrices for linear algebra and color transforms. They are **internal computation only** — you cannot output a matrix to a `@name` socket.
+`mat3` and `mat4` are 3×3 and 4×4 matrices for linear algebra and color transforms. They are **internal computation only**  --  you cannot output a matrix to a `@name` socket.
 
 ### Constructors
 
@@ -198,7 +198,7 @@ tags = sort(tags);
 mat3 identity = mat3(1.0);        // [[1,0,0],[0,1,0],[0,0,1]]
 mat4 m4 = mat4(2.0);              // scaled 4×4 identity
 
-// Full specification — row-major order (9 or 16 args)
+// Full specification  --  row-major order (9 or 16 args)
 mat3 m = mat3(
     a, b, c,
     d, e, f,
@@ -256,6 +256,6 @@ vec3 xyz = srgb_to_xyz * @image.rgb;
 
 ## Related pages
 
-- [Working with Images](Working-with-Images) — practical image recipes
-- [Function Reference](Function-Reference) — all array/matrix function signatures
-- [Type Reference](Type-Reference) — promotion rules
+- [Working with Images](Working-with-Images)  --  practical image recipes
+- [Function Reference](Function-Reference)  --  all array/matrix function signatures
+- [Type Reference](Type-Reference)  --  promotion rules

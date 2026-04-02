@@ -6,9 +6,9 @@ This page covers the functions most useful for texture manipulation: pixel sampl
 
 ## Sampling functions
 
-Sampling functions return the same type as their input image (typically `vec3` for standard ComfyUI images). Coordinates out of bounds are clamped to the image edge — no black borders, no errors.
+Sampling functions return the same type as their input image (typically `vec3` for standard ComfyUI images). Coordinates out of bounds are clamped to the image edge  --  no black borders, no errors.
 
-### `fetch(@image, px, py)` — nearest neighbor, pixel coords
+### `fetch(@image, px, py)`  --  nearest neighbor, pixel coords
 
 ```c
 vec3 center = fetch(@image, ix, iy);         // current pixel
@@ -18,7 +18,7 @@ vec3 above  = fetch(@image, ix, iy - 1);     // one pixel up
 
 Use `ix` and `iy` as the current pixel cursor. Best for discrete neighbor patterns: convolutions, blurs, edge detection.
 
-### `sample(@image, u, v)` — bilinear, UV coords
+### `sample(@image, u, v)`  --  bilinear, UV coords
 
 ```c
 vec3 shifted = sample(@image, u + 0.01, v);       // shift right 1%
@@ -26,17 +26,17 @@ vec3 flipped = sample(@image, 1.0 - u, v);        // horizontal flip
 vec3 zoomed  = sample(@image, u * 0.5 + 0.25, v * 0.5 + 0.25);  // zoom to center
 ```
 
-Use normalized UV coordinates (0→1). Bilinear interpolation gives smooth results for sub-pixel offsets.
+Use normalized UV coordinates (0->1). Bilinear interpolation gives smooth results for sub-pixel offsets.
 
-### `sample_cubic(@image, u, v)` — Catmull-Rom bicubic
+### `sample_cubic(@image, u, v)`  --  Catmull-Rom bicubic
 
-Smoother than bilinear — better for distortions, warps, and effects where continuity matters. Slightly more expensive than bilinear.
+Smoother than bilinear  --  better for distortions, warps, and effects where continuity matters. Slightly more expensive than bilinear.
 
 ```c
 @OUT = sample_cubic(@image, su, sv);    // good for swirl distortion
 ```
 
-### `sample_lanczos(@image, u, v)` — Lanczos-3
+### `sample_lanczos(@image, u, v)`  --  Lanczos-3
 
 Sharpest reconstruction with minimal ringing. Best for resampling and upscaling. Most expensive of the three.
 
@@ -44,7 +44,7 @@ Sharpest reconstruction with minimal ringing. Best for resampling and upscaling.
 @OUT = sample_lanczos(@image, u * 0.5, v);    // stretch left half
 ```
 
-### `sample_mip(@image, u, v, lod)` — mipmap sampling
+### `sample_mip(@image, u, v, lod)`  --  mipmap sampling
 
 Trilinear mipmap sampling with explicit level of detail. LOD 0 = full resolution, 1 = half, 2 = quarter, etc. Cached pyramid per input. Supports per-pixel LOD for effects like tilt-shift.
 
@@ -52,7 +52,7 @@ Trilinear mipmap sampling with explicit level of detail. LOD 0 = full resolution
 @OUT = sample_mip(@A, u, v, 2.5);    // blur at LOD 2.5
 ```
 
-### `sample_mip_gauss(@image, u, v, lod)` — Gaussian-prefiltered mipmap
+### `sample_mip_gauss(@image, u, v, lod)`  --  Gaussian-prefiltered mipmap
 
 Same interface as `sample_mip` but with a smoother Gaussian pyramid (sigma=1.13). Better exponential blur accuracy.
 
@@ -60,7 +60,7 @@ Same interface as `sample_mip` but with a smoother Gaussian pyramid (sigma=1.13)
 @OUT = sample_mip_gauss(@A, u, v, 3.0);
 ```
 
-### `gauss_blur(@image, sigma)` — Gaussian blur
+### `gauss_blur(@image, sigma)`  --  Gaussian blur
 
 Separable Gaussian blur with replicate border padding. Kernel radius is approximately 3x sigma pixels.
 
@@ -68,7 +68,7 @@ Separable Gaussian blur with replicate border padding. Kernel radius is approxim
 @OUT = gauss_blur(@A, 2.0);    // 2-pixel sigma blur
 ```
 
-### `sample_grad(@image, u, v)` — luminance gradient
+### `sample_grad(@image, u, v)`  --  luminance gradient
 
 Returns a `vec2` of the luminance gradient (horizontal, vertical) via central finite differences.
 
@@ -94,7 +94,7 @@ float edge = length(grad);
 
 Read pixels from a different frame in the batch. Useful for temporal effects.
 
-### `fetch_frame(@image, frame, px, py)` — nearest neighbor
+### `fetch_frame(@image, frame, px, py)`  --  nearest neighbor
 
 ```c
 vec3 prev = fetch_frame(@frames, fi - 1, ix, iy);    // previous frame
@@ -102,9 +102,9 @@ vec3 curr = fetch_frame(@frames, fi, ix, iy);         // current frame
 vec3 next = fetch_frame(@frames, fi + 1, ix, iy);     // next frame
 ```
 
-Frame indices are clamped to `[0, B-1]` — reading past the last frame returns the last frame.
+Frame indices are clamped to `[0, B-1]`  --  reading past the last frame returns the last frame.
 
-### `sample_frame(@image, frame, u, v)` — bilinear
+### `sample_frame(@image, frame, u, v)`  --  bilinear
 
 ```c
 vec3 ref_frame = sample_frame(@frames, 0, u, v);    // always read frame 0
@@ -118,7 +118,7 @@ See [Batch and Temporal Processing](Batch-and-Temporal-Processing) for temporal 
 
 All noise functions return `float` (except `curl`, which returns `vec2` in 2D or `vec3` in 3D). Scale `u` and `v` by a frequency multiplier to control detail level. All noise functions accept an optional `z` parameter for 3D evaluation.
 
-### `perlin(x, y [,z])` — Perlin noise
+### `perlin(x, y [,z])`  --  Perlin noise
 
 Classic gradient noise. Deterministic, C² continuous (smooth). Returns float in `[-1, 1]`.
 
@@ -128,7 +128,7 @@ float remapped = n * 0.5 + 0.5;        // remap to [0, 1]
 float n3d = perlin(u * 8.0, v * 8.0, fi * 0.1);  // 3D with time
 ```
 
-### `simplex(x, y [,z])` — Simplex noise
+### `simplex(x, y [,z])`  --  Simplex noise
 
 Similar to Perlin but with fewer directional grid artifacts. Returns float in `[-1, 1]`.
 
@@ -136,17 +136,17 @@ Similar to Perlin but with fewer directional grid artifacts. Returns float in `[
 float n = simplex(u * 6.0, v * 6.0);
 ```
 
-### `fbm(x, y [,z], octaves)` — Fractional Brownian Motion
+### `fbm(x, y [,z], octaves)`  --  Fractional Brownian Motion
 
-Multi-octave Perlin noise. Each octave adds finer detail. `octaves` must be 1–10.
+Multi-octave Perlin noise. Each octave adds finer detail. `octaves` must be 1 - 10.
 
 ```c
 float n = fbm(u * 4.0, v * 4.0, 6);    // 6 octaves of detail
 ```
 
-Higher octaves = more detail = more compute. For most effects, 4–6 octaves is a good range.
+Higher octaves = more detail = more compute. For most effects, 4 - 6 octaves is a good range.
 
-### `worley_f1(x, y [,z])` — Worley F1 noise
+### `worley_f1(x, y [,z])`  --  Worley F1 noise
 
 Distance to the nearest cell center (Voronoi-based). Returns float ≥ 0.
 
@@ -154,7 +154,7 @@ Distance to the nearest cell center (Voronoi-based). Returns float ≥ 0.
 float n = worley_f1(u * 5.0, v * 5.0);
 ```
 
-### `worley_f2(x, y [,z])` — Worley F2 noise
+### `worley_f2(x, y [,z])`  --  Worley F2 noise
 
 Distance to the second-nearest cell center. `worley_f2 - worley_f1` gives cell edge patterns.
 
@@ -162,7 +162,7 @@ Distance to the second-nearest cell center. `worley_f2 - worley_f1` gives cell e
 float edge = worley_f2(u * 5.0, v * 5.0) - worley_f1(u * 5.0, v * 5.0);
 ```
 
-### `voronoi(x, y [,z])` — Voronoi cell noise
+### `voronoi(x, y [,z])`  --  Voronoi cell noise
 
 Returns a cell ID value for each point. Useful for tiling and cell-based patterns.
 
@@ -170,7 +170,7 @@ Returns a cell ID value for each point. Useful for tiling and cell-based pattern
 float cell = voronoi(u * 6.0, v * 6.0);
 ```
 
-### `curl(x, y [,z])` — Curl noise
+### `curl(x, y [,z])`  --  Curl noise
 
 Divergence-free flow field. Returns `vec2` in 2D, `vec3` in 3D. Useful for fluid-like distortions.
 
@@ -179,7 +179,7 @@ vec2 flow = curl(u * 4.0, v * 4.0);
 @OUT = sample(@A, u + flow.x * 0.02, v + flow.y * 0.02);
 ```
 
-### `ridged(x, y [,z], octaves)` — Ridged noise
+### `ridged(x, y [,z], octaves)`  --  Ridged noise
 
 FBM variant with sharp ridges. Good for mountain ranges and rock textures.
 
@@ -187,7 +187,7 @@ FBM variant with sharp ridges. Good for mountain ranges and rock textures.
 float n = ridged(u * 4.0, v * 4.0, 6);
 ```
 
-### `billow(x, y [,z], octaves)` — Billow noise
+### `billow(x, y [,z], octaves)`  --  Billow noise
 
 FBM variant with soft, cloud-like billows (absolute value of Perlin, re-centered).
 
@@ -195,7 +195,7 @@ FBM variant with soft, cloud-like billows (absolute value of Perlin, re-centered
 float n = billow(u * 4.0, v * 4.0, 6);
 ```
 
-### `turbulence(x, y [,z], octaves)` — Turbulence noise
+### `turbulence(x, y [,z], octaves)`  --  Turbulence noise
 
 FBM variant using absolute-value Perlin. Produces turbulent, organic-looking patterns.
 
@@ -203,7 +203,7 @@ FBM variant using absolute-value Perlin. Produces turbulent, organic-looking pat
 float n = turbulence(u * 4.0, v * 4.0, 6);
 ```
 
-### `flow(x, y [,z], octaves)` — Flow noise
+### `flow(x, y [,z], octaves)`  --  Flow noise
 
 Time-varying domain-warped Perlin noise. Produces animated, flowing patterns when using `z` as a time axis.
 
@@ -211,7 +211,7 @@ Time-varying domain-warped Perlin noise. Produces animated, flowing patterns whe
 float n = flow(u * 4.0, v * 4.0, fi * 0.1, 6);
 ```
 
-### `alligator(x, y [,z])` — Alligator noise
+### `alligator(x, y [,z])`  --  Alligator noise
 
 Layered cell noise with ridge accumulation. Produces a bumpy, organic texture resembling alligator skin.
 
@@ -261,15 +261,15 @@ if (height > 0.80) { color = lerp(rock,  snow,  smoothstep(0.80, 0.90, height));
 
 ## Color functions
 
-### `luma(x)` — perceptual luminance
+### `luma(x)`  --  perceptual luminance
 
 ```c
 float brightness = luma(@image);    // works on vec3 or vec4
 ```
 
-Formula: `0.2126·R + 0.7152·G + 0.0722·B`. Returns `float`.
+Formula: `0.2126*R + 0.7152*G + 0.0722*B`. Returns `float`.
 
-### `rgb2hsv(v)` — RGB to HSV
+### `rgb2hsv(v)`  --  RGB to HSV
 
 ```c
 vec3 hsv = rgb2hsv(@image.rgb);
@@ -280,7 +280,7 @@ float val = hsv.b;          // value (brightness) [0, 1]
 
 Input is vec3 (drop alpha first if working with vec4).
 
-### `hsv2rgb(v)` — HSV to RGB
+### `hsv2rgb(v)`  --  HSV to RGB
 
 ```c
 vec3 shifted = vec3(fract(hsv.r + 0.1), hsv.g, hsv.b);
@@ -290,7 +290,7 @@ vec3 shifted = vec3(fract(hsv.r + 0.1), hsv.g, hsv.b);
 ### Hue shift recipe
 
 ```c
-f$shift = 0.0;   // 0.0 → 1.0, wraps around
+f$shift = 0.0;   // 0.0 -> 1.0, wraps around
 
 vec3 hsv = rgb2hsv(@image.rgb);
 hsv.r = fract(hsv.r + $shift);
@@ -350,6 +350,6 @@ float hi = img_max(@mask);
 
 ## Related pages
 
-- [Working with Images](Working-with-Images) — practical image recipes
-- [Batch and Temporal Processing](Batch-and-Temporal-Processing) — cross-frame sampling
-- [Function Reference](Function-Reference) — complete function signatures
+- [Working with Images](Working-with-Images)  --  practical image recipes
+- [Batch and Temporal Processing](Batch-and-Temporal-Processing)  --  cross-frame sampling
+- [Function Reference](Function-Reference)  --  complete function signatures
