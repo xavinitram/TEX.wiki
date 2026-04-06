@@ -1,4 +1,4 @@
-# TEX  --  Tensor Expression Language for ComfyUI
+# TEX, Tensor Expression Language for ComfyUI
 
 **TEX Wrangle** lets you write compact per-pixel code in ComfyUI. Instead of wiring ten nodes to do a brightness adjustment or a blend, you write three lines and move on.
 
