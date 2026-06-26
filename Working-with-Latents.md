@@ -1,6 +1,6 @@
 # Working with Latents
 
-TEX can process latent tensors directly  --  no decoding required. This is useful for latent-space blending, scaling, and manipulation.
+TEX can process latent tensors directly — no decoding required. This is useful for latent-space blending, scaling, and manipulation.
 
 ---
 
@@ -8,7 +8,7 @@ TEX can process latent tensors directly  --  no decoding required. This is usefu
 
 A ComfyUI LATENT is a `{"samples": tensor, ...}` dict where the tensor is `[B, C, H, W]` (channel-first). TEX automatically converts it to channel-last `[B, H, W, C]` for processing, then converts it back on output. Metadata (`noise_mask`, `batch_index`, etc.) is preserved through execution.
 
-Latent values are **not clamped**  --  latent space typically ranges from −4 to +4 (and beyond). Do not apply `clamp(0, 1)` to latent outputs.
+Latent values are **not clamped** — latent space typically ranges from −4 to +4 (and beyond). Do not apply `clamp(0, 1)` to latent outputs.
 
 ---
 
@@ -16,8 +16,8 @@ Latent values are **not clamped**  --  latent space typically ranges from −4 t
 
 Connect any LATENT output to a `@name` socket on a TEX node. The input type is inferred automatically:
 
-- SD1.5 / SDXL latents have 4 channels -> type `vec4`
-- SD3 latents have 16 channels -> type `vec4` (first 4 accessible; 16 total reported in `ic`)
+- SD1.5 / SDXL latents have 4 channels → type `vec4`
+- SD3 latents have 16 channels → type `vec4` (first 4 accessible; 16 total reported in `ic`)
 
 ---
 
@@ -39,7 +39,7 @@ f$blend = 0.5;
 @OUT = lerp(@latent_a, @latent_b, $blend);
 ```
 
-`blend = 0.0` -> all A, `blend = 1.0` -> all B. Any value in between is a weighted mix. This is a common technique for latent interpolation.
+`blend = 0.0` → all A, `blend = 1.0` → all B. Any value in between is a weighted mix. This is a common technique for latent interpolation.
 
 ### Add noise bias
 
@@ -86,11 +86,11 @@ TEX outputs LATENT automatically when:
 If you accidentally output `vec3` with latent inputs, the output becomes IMAGE (and your latent gets reshaped). Make sure to output `vec4`:
 
 ```c
-// ✓  --  outputs LATENT
-@OUT = @latent * 1.1;   // latent * float -> vec4 -> LATENT
+// ✓ — outputs LATENT
+@OUT = @latent * 1.1;   // latent * float → vec4 → LATENT
 
-// ✗  --  outputs IMAGE (wrong!)
-@OUT = @latent.rgb;     // vec3 -> IMAGE
+// ✗ — outputs IMAGE (wrong!)
+@OUT = @latent.rgb;     // vec3 → IMAGE
 ```
 
 ---
@@ -136,7 +136,7 @@ Amplifies the latent signal. Stronger values = more saturated generation.
 @OUT = vec4(@latent.g, @latent.r, @latent.b, @latent.a);
 ```
 
-Rearranges latent channels  --  effects are model-dependent and experimental.
+Rearranges latent channels — effects are model-dependent and experimental.
 
 ---
 
@@ -152,6 +152,6 @@ Rearranges latent channels  --  effects are model-dependent and experimental.
 
 ## Related pages
 
-- [Type Reference](Type-Reference)  --  output type inference
-- [Inputs, Outputs, and Parameters](Inputs-Outputs-and-Parameters)  --  how type inference works
-- [Working with Images](Working-with-Images)  --  image-focused operations
+- [Type Reference](Type-Reference) — output type inference
+- [Inputs, Outputs, and Parameters](Inputs-Outputs-and-Parameters) — how type inference works
+- [Working with Images](Working-with-Images) — image-focused operations

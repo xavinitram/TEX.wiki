@@ -33,5 +33,6 @@
 ### Reference
 
 - [Function Reference](Function-Reference)
+- [TEX Fusion](TEX-Fusion)
 - [Examples and Recipes](Examples-and-Recipes)
 - [Troubleshooting](Troubleshooting)
