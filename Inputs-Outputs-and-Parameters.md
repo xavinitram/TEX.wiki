@@ -168,6 +168,40 @@ The leading underscore in `_ref` is convention — it signals "I'm only connecti
 
 ---
 
+## Lazy input cooking (skip upstream work automatically)
+
+TEX only asks ComfyUI to cook the inputs your code can actually use. A wired
+input that is never referenced — or is only referenced inside a branch your
+current `$param` values disable — has its **entire upstream subgraph skipped**.
+
+```glsl
+// A cheap switch: only ONE of the two upstream branches ever cooks.
+i$mode = 0;   // 0 = pass A, 1 = pass B
+if ($mode > 0.5) { @OUT = @B; } else { @OUT = @A; }
+```
+
+With `$mode = 0`, the nodes feeding `@B` never run (and vice versa). Flip the
+widget and the other branch cooks on the next queue. This also works when the
+param itself is **wired** (e.g. from a Primitive node): the scalar cooks first,
+then TEX decides which image branches it still needs.
+
+What lazy cooking will **not** skip (on purpose):
+
+- `@A * 0.0` — in float math `NaN * 0 = NaN`, so `@A` still matters.
+- Inputs used on either side of `&&` / `||` — both sides always evaluate.
+- Branches under a **per-pixel** condition (`if (luma(@Mask) > 0.5)`) — a
+  vectorized if computes both branches and blends per pixel.
+- Conditions gated on **string** params — they never fold.
+- The **first wired image** when the code uses `u`/`v`/`iw`/`ih` or writes a
+  constant — it defines the output resolution, so it always cooks.
+- **LATENT** inputs — they decide output typing and precision.
+
+If TEX cannot analyze the code (or the node is part of a fused chain), it
+simply cooks everything, exactly like before. Toggle the feature in
+**Settings → TEX Lazy: skip cooking unused inputs** (default on). Note that a
+`@name` referenced *only* in a disabled branch no longer errors when its slot
+is unwired — dead code doesn't demand wires.
+
 ## How sockets are created
 
 The JavaScript extension in TEX scans your code on a 400ms debounce as you type. It finds `@name` references and creates/removes input sockets accordingly. It finds `$name` declarations and creates/removes widget controls.

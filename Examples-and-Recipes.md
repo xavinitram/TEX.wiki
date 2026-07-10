@@ -2,6 +2,8 @@
 
 Copy-paste ready examples covering common use cases. Each one is a complete, working TEX program. The `examples/` directory in the repository contains all of these as `.tex` files.
 
+**Prefer to drag-and-drop?** The `examples/workflows/` folder has ready-to-load ComfyUI workflow `.json` files (gradient, voronoi, marble, sdf shapes, and more) — drop one onto the canvas and queue it to see TEX running end-to-end.
+
 ---
 
 ## Image effects

@@ -223,6 +223,39 @@ for (int dy = -$radius; dy <= $radius; dy++) {
 
 ---
 
+## Functions
+
+Pull repeated logic into your own function. TEX uses C-style syntax: a return type, a name, typed arguments, and a body that `return`s a value.
+
+```c
+float remap(float x, float lo, float hi) {
+    return (x - lo) / (hi - lo);
+}
+
+@OUT = vec3(remap(luma(@image), 0.2, 0.8));   // stretch mid-tones
+```
+
+Functions can take and return any TEX type (`float`, `vec3`, `mat3`, …), and you can define as many as you like above the code that uses them.
+
+### Recursion works too
+
+A function can call itself — useful for fractals and subdivision:
+
+```c
+// fbm-style noise as a recursive function; depth = octave count
+float fractal(float x, float y, float amp, float freq, int depth) {
+    if (depth <= 0) { return 0.0; }
+    return perlin(x * freq, y * freq) * amp
+         + fractal(x, y, amp * 0.5, freq * 2.0, depth - 1);
+}
+
+@OUT = vec3(fractal(u, v, 0.5, 4.0, 5) * 0.5 + 0.5);
+```
+
+Keep the depth bounded (a base case that stops) — TEX evaluates every pixel through the whole call, so a runaway recursion is as expensive as a runaway loop. There are ready-made examples in `examples/recursive_fractal.tex` and `examples/recursive_subdivision.tex`.
+
+---
+
 ## Built-in variables
 
 These are pre-defined in every TEX program that processes images or latents.

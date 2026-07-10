@@ -35,4 +35,7 @@
 - [Function Reference](Function-Reference)
 - [TEX Fusion](TEX-Fusion)
 - [Examples and Recipes](Examples-and-Recipes)
+- [Speed, Precision, and Debugging](Speed-Precision-and-Debugging)
 - [Troubleshooting](Troubleshooting)
+- [Error Codes](Error-Codes)
+- [LLM Cheatsheet](LLM-Cheatsheet)
