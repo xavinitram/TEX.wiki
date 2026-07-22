@@ -77,6 +77,9 @@ Two outputs, one parameter, one node. The equivalent node graph would take a whi
 | Look up a function | [Function Reference](Function-Reference) |
 | Look up a type | [Type Reference](Type-Reference) |
 | Fix an error | [Troubleshooting](Troubleshooting) |
+| Bundle code into a shareable tool | [Tools](Tools) |
+| Make a slider scrub feel instant | [Interactive Cooking](Interactive-Cooking) |
+| Run TEX outside ComfyUI | [Running TEX Standalone](Running-TEX-Standalone) |
 
 ---
 

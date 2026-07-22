@@ -123,12 +123,14 @@ f$strength = 0.5;
 
 ### Parameter prefix reference
 
-| Prefix | Widget type | Step | Default |
-|--------|-------------|------|---------|
-| `f` | FLOAT | 0.01 | 0.0 |
-| `i` | INT | 1 | 0 |
-| `s` | STRING | — | `""` |
-| *(none)* | FLOAT | 0.01 | 0.0 |
+| Prefix | Widget type | Default |
+|--------|-------------|---------|
+| `f` | FLOAT | 0.0 |
+| `i` | INT | 0 |
+| `s` | STRING | `""` |
+| *(none)* | FLOAT | 0.0 |
+
+(Want to control the slider's range, step, and label? That's the [metadata block](#parameter-widget-metadata) below.)
 
 ### Declaration placement
 
@@ -146,6 +148,59 @@ vec3 color = @image.rgb;
 ### Default values
 
 The default in the declaration is used as the initial widget value. If the parameter is never set (no widget, no code), it falls back to 0 (FLOAT/INT) or `""` (STRING).
+
+---
+
+## Parameter widget metadata
+
+By default a FLOAT/INT slider gets a very wide range and a generic name. Since **v0.23** you can attach an optional **metadata block** to a parameter to shape its widget — the range it clamps to, how fast it steps, how many decimals it shows, and the label it displays. It rides right after the declaration, in square brackets, before the `;`:
+
+```c
+f$strength = 0.5 [min: 0, max: 2, step: 0.05, label: "Strength"];
+@OUT = @image * $strength;
+```
+
+**What just happened:** the `strength` slider now clamps to the 0–2 range, carries a 0.05 step hint, and shows "Strength" as its name instead of `strength`. The value you read in code is still `$strength` — the label is display-only.
+
+The default is optional. You can annotate a parameter that has no default at all:
+
+```c
+i$count [min: 1, max: 16];
+```
+
+### The keys the widget uses
+
+| Key | What it does | Applies to | If omitted |
+|-----|--------------|------------|------------|
+| `min` | Lowest value the widget allows | FLOAT, INT | `-9999` |
+| `max` | Highest value the widget allows | FLOAT, INT | `9999` |
+| `step` | Step-size hint for the widget's increment (see the note below) | FLOAT, INT | `0.1` (FLOAT), `10` (INT) |
+| `precision` | Decimal places shown in the widget | FLOAT, INT | `3` (FLOAT), `0` (INT) |
+| `label` | Text shown as the widget's name (the `$name` you type in code is unchanged) | any widget | the parameter name |
+
+`min` / `max` / `step` / `precision` only shape **number** widgets (FLOAT and INT). A STRING widget ignores them, but `label` still renames it.
+
+**One honest note on `step`:** `min`, `max`, and `label` do exactly what they say — a hard clamp and a display name — and `precision` sets the decimals shown. `step` is a *hint*: ComfyUI's number widget works out the actual on-screen increment from `step` and `precision` together, and the exact feel can shift a little between ComfyUI versions. If a `step` ever looks ignored, set `precision` to the number of decimals you actually want to nudge by.
+
+Here's a fuller example — a posterize with a tidy control surface:
+
+```c
+i$levels = 8 [min: 2, max: 32, label: "Levels"];
+f$gain   = 0.0 [min: -2, max: 2, step: 0.1, precision: 2, label: "Gain"];
+vec3 c = clamp(@image + vec3($gain), 0.0, 1.0);
+@OUT = floor(c * float($levels)) / float($levels);
+```
+
+Compile that and you get two clean sliders: "Levels" clamped to 2→32 as whole numbers, and "Gain" clamped to −2…+2 and shown to two decimals.
+
+### The rules (and what stays honest)
+
+- **Literals only.** A metadata value must be a plain number (optionally negative) or a string. A binding ref or an expression inside the block is a **syntax error** — `f$x = 0.5 [min: $other];` won't compile. A widget schema can never smuggle in a computed value.
+- **Keys are write-once.** Repeating a key in the same block (`[min: 0, min: 1]`) is an error.
+- **The compiler doesn't police your ranges.** The type checker *ignores* metadata — a nonsensical range like `[min: 5, max: 1]` is not a compile error. Metadata is UI advice, not a constraint on the math.
+- **Unknown keys are tolerated but do nothing.** `[foo: 3]` parses and compiles; only the five keys above are read by the widget. Stick to the known keys unless you're deliberately stashing hints for a tool manifest.
+
+> **Tip:** there is no `tooltip` metadata key. Every parameter already gets an auto-generated hover tooltip that shows its type, how to declare it, and how to use it — you don't (and can't) set that from the metadata block.
 
 ---
 
@@ -198,13 +253,55 @@ What lazy cooking will **not** skip (on purpose):
 
 If TEX cannot analyze the code (or the node is part of a fused chain), it
 simply cooks everything, exactly like before. Toggle the feature in
-**Settings → TEX Lazy: skip cooking unused inputs** (default on). Note that a
+**Settings → TEX Lazy: Skip cooking unused inputs** (default on). Note that a
 `@name` referenced *only* in a disabled branch no longer errors when its slot
 is unwired — dead code doesn't demand wires.
 
+---
+
+## Snippets — save and reuse blocks of code
+
+A **snippet** is a named block of TEX code you can drop into the editor with one click. TEX ships a library of built-in example snippets, and you can save your own. Since **v0.23** your saved snippets are **server-backed**: they persist on the host, not just in your browser.
+
+### Insert one
+
+Right-click inside the code editor and hover **Snippets**. A cascading submenu opens with the built-in examples and your own, folded together. Click a leaf and its code is inserted at the cursor (replacing any selected text).
+
+### Save your own
+
+Select the code you want to keep (or select nothing to save the whole editor), open the **Snippets** submenu, and click **Save Snippet…**. Give it a name and press Save.
+
+Use `/` in the name to create folders — `My Snippets/Blur` files the snippet under a *My Snippets* group in the menu, so a growing library stays organized:
+
+```
+Grade/Filmic
+Grade/Contrast S-curve
+Masks/Radial vignette
+```
+
+To rename or delete a snippet, open **Snippets → Manage Snippets…**.
+
+### Where they live (and why that's nice)
+
+User snippets are stored as a single JSON file in the host's per-user data directory:
+
+```
+<user_dir>/tex_wrangle/user_snippets.json
+```
+
+The editor's `localStorage` becomes an **offline cache** layered under that file: the frontend syncs from the server when you open the Snippets menu, and writes through to the server when you save. The practical payoff:
+
+- Your snippets **survive a browser or cache wipe** — the source of truth is on disk, not in the browser.
+- They **follow you across machines** that share the same ComfyUI user directory.
+- They're a real, **git-versionable asset** you can back up or share.
+
+If a save can't be made durable (read-only disk, for instance), the edit stays marked *pending* in the cache and is retried on the next sync, rather than being silently lost. On a headless host with no user directory (CLI runs, tests), the store falls back to a `user/` folder under the TEX cache directory, so nothing breaks — it just stays local.
+
+---
+
 ## How sockets are created
 
-The JavaScript extension in TEX scans your code on a 400ms debounce as you type. It finds `@name` references and creates/removes input sockets accordingly. It finds `$name` declarations and creates/removes widget controls.
+The JavaScript extension in TEX scans your code on a 400ms debounce as you type. It finds `@name` references and creates/removes input sockets accordingly. It finds `$name` declarations and creates/removes widget controls — including reading any `[…]` metadata block to build the widget.
 
 This happens automatically. You never configure sockets in the ComfyUI node menu — just write the code.
 

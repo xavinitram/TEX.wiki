@@ -30,10 +30,18 @@
 
 ---
 
+### Going Further
+
+- [TEX Fusion](TEX-Fusion)
+- [Interactive Cooking](Interactive-Cooking)
+- [Tools](Tools)
+- [Running TEX Standalone](Running-TEX-Standalone)
+
+---
+
 ### Reference
 
 - [Function Reference](Function-Reference)
-- [TEX Fusion](TEX-Fusion)
 - [Examples and Recipes](Examples-and-Recipes)
 - [Speed, Precision, and Debugging](Speed-Precision-and-Debugging)
 - [Troubleshooting](Troubleshooting)

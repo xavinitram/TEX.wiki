@@ -2,6 +2,73 @@
 
 Common errors, confusing behaviors, and how to fix them. Red text on a TEX node means something went wrong — read the message, it includes line and column numbers.
 
+Not every message is fatal, though. TEX has two severities: **errors** stop the compile (red text), and **warnings** are advice you can ignore (see [Warnings](#warnings-theyre-advice-not-errors) below). Every diagnostic also carries a stable code — `E3200`, `W7001`, and so on — that links to the [Error Codes](Error-Codes) reference.
+
+---
+
+## Warnings (they're advice, not errors)
+
+Starting in v0.23, the compiler emits **warnings** as well as errors — the `W7xxx` family. A warning is advice, not a stop sign: the program still compiles, still runs, and produces exactly the same output. TEX is just pointing at something that's *usually* a mistake — a leftover variable, an input you forgot to use, a name that hides another.
+
+**Where you see them:** in the code editor, as advisory squiggles that are distinct from the red text of a real error. They never turn the node red and never block the queue. If you're scripting, `tex_api.check(source, types)` returns errors *and* warnings in a single non-raising pass — each diagnostic carries a `.severity` of `"warning"` or `"error"` so you can tell them apart.
+
+### W7001 — unused variable
+
+You declared a local and never read it. Almost always a typo or a leftover from an edit.
+
+```c
+float unused = 3.0;               // ⚠ W7001 — declared but never used
+@OUT = vec4(@image.rgb, 1.0);
+```
+
+> Variable 'unused' is declared but never used.
+
+**Fix:** use the variable, or delete the line. If you *meant* to use it, check for a typo at the place you thought you were reading it.
+
+### W7002 — unused input
+
+An input socket is wired on the node, but your code never references it.
+
+```c
+// @extra is connected on the node, but the code never mentions it
+@OUT = vec4(0.0, 0.0, 0.0, 1.0);   // ⚠ W7002 on @extra
+```
+
+> Input '@extra' is connected but never used.
+
+**Fix:** reference it with `@extra`, or disconnect the wire.
+
+### W7003 — name shadowing
+
+One name quietly hides another. Two flavors, one code:
+
+**A local hides a variable from an outer scope:**
+
+```c
+float x = 1.0;
+for (int i = 0; i < 2; i++) {
+    float x = 2.0;                 // ⚠ W7003 — inner x hides the outer x
+    @OUT = vec4(x, 0.0, 0.0, 1.0);
+}
+```
+
+> 'x' shadows a variable from an outer scope.
+
+**A `$parameter` shares a name with a built-in:**
+
+```c
+f$time = 0.5;                      // ⚠ W7003 — $time vs. the built-in time
+@OUT = vec4($time, 0.0, 0.0, 1.0);
+```
+
+> Parameter '$time' shares its name with the built-in 'time'.
+
+Both are perfectly legal — the nested scope (or the `$` sigil) keeps the two names distinct — but they're easy to misread. Rename one and the ambiguity is gone.
+
+> **Not the same as the redeclaration error.** Declaring a plain variable with a built-in's name at the *top* level (`float v = 0.0;`) is the hard error `E3001` — see [Variable 'v' already declared](#variable-v-already-declared-or-u-ix-iy-etc) below. W7003 only fires for the cases that are *allowed but risky*: an inner scope shadowing an outer one, or a `$param` reusing a built-in name.
+
+**More in the family.** The `W7xxx` group also includes `W7004` (your program pins a *newer* TEX language version than this engine implements, via a leading `//!tex X.Y` pragma) and `W7005` (a spatial op reading a buffer tagged as a non-linear color space — the gamma-space "halo" hazard). The [Error Codes](Error-Codes) page lists the complete set.
+
 ---
 
 ## Syntax errors
@@ -92,7 +159,9 @@ float v = 0.0;    // ✗ — 'v' is the built-in normalized Y coordinate
 float val = 0.0;  // ✓ — pick a different name
 ```
 
-**Full list of reserved names:** `ix`, `iy`, `u`, `v`, `iw`, `ih`, `px`, `py`, `fi`, `fn`, `ic`, `PI`, `TAU`, `E`
+**Full list of reserved names:** `ix`, `iy`, `u`, `v`, `iw`, `ih`, `px`, `py`, `fi`, `fn`, `ic`, `frame`, `fps`, `time`, `PI`, `TAU`, `E`
+
+(Reusing one of these names *inside a nested scope* isn't an error — it's the [W7003 shadow warning](#w7003--name-shadowing) instead.)
 
 ### `Undefined variable 'x'`
 
@@ -219,7 +288,7 @@ Out-of-bounds array access clamps to `[0, size-1]` without an error. If your res
 
 ### `v` conflict with VEX / other shading languages
 
-In VEX and other contexts, `v` often refers to a surface normal or velocity. In TEX, `v` is the normalized Y coordinate (0→1, top to bottom). Always declare your own variables with names that don't clash.
+In VEX and other contexts, `v` often refers to a surface normal or velocity. In TEX, `v` is the normalized Y coordinate (0→1, top to bottom). Always declare your own variables with names that don't clash. (If you do reuse a built-in name inside a nested scope, TEX flags it with the [W7003 shadow warning](#w7003--name-shadowing) so you notice.)
 
 ---
 
@@ -239,9 +308,11 @@ The default `none` mode works everywhere.
 
 ---
 
-## Error messages reference
+## Error and warning code reference
 
-| Error | Meaning | Fix |
+Every diagnostic — error or warning — carries a stable `ENNNN` / `WNNNN` code grouped by compiler phase. The [Error Codes](Error-Codes) page is the complete, generated reference (it now covers `E0` internal, `E1`–`E6` lexer through runtime, `E9` tools, and the `W7` warnings). The quick table below covers the ones you'll hit most:
+
+| Code / message | Meaning | Fix |
 |-------|---------|-----|
 | `Undefined variable 'x'` | Used before declaration | Add `float x = ...;` first |
 | `Type mismatch: cannot assign VEC4 to FLOAT` | Vector assigned to scalar | Use `.r` or `luma()` |
@@ -252,12 +323,17 @@ The default `none` mode works everywhere.
 | `Variable 'x' already declared` | Double declaration | Remove the second declaration |
 | `[line:col] Expected ';'` | Missing semicolon | Add `;` at end of statement |
 | `Loop iteration count X exceeds maximum 1024` | For loop too large | Reduce iteration count |
+| `W7001` unused variable | Local declared but never read | Use it or delete it (not fatal) |
+| `W7002` unused input | Wired input never referenced | Reference it or unwire it (not fatal) |
+| `W7003` name shadowing | Inner name hides an outer one / a built-in | Rename to disambiguate (not fatal) |
 
 ---
 
 ## Still stuck?
 
 Click the **?** button on any TEX node for the in-node quick reference.
+
+Look up any `ENNNN` / `WNNNN` code on the [Error Codes](Error-Codes) page.
 
 Check the [Examples and Recipes](Examples-and-Recipes) page for working code that covers your use case.
 
