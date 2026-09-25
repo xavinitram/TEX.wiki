@@ -418,4 +418,4 @@ float x = 0.5    // ✗ — missing semicolon
 
 - [Inputs, Outputs, and Parameters](Inputs-Outputs-and-Parameters) — `@` bindings and `$` parameters
 - [Type Reference](Type-Reference) — promotion rules, type inference
-- [Function Reference](Function-Reference) — all 157 built-in functions
+- [Function Reference](Function-Reference) — all 156 built-in functions

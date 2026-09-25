@@ -340,6 +340,17 @@ For full inductor backend support on Windows, install Visual Studio Build Tools 
 
 The default `none` mode works everywhere.
 
+### A noise function used to fail the whole cook — now it just warns
+
+Noise functions (`perlin`, `simplex`, `fbm`, `worley_f1`, …) can compile to a small native kernel
+for speed. On Windows, a system policy — Smart App Control, an antivirus, a locked-down machine
+image — can block that just-compiled kernel from loading. Previously, that made the whole cook
+fail. It no longer does: TEX now falls back to its ordinary (pixel-identical) eager noise path
+and prints a one-time warning instead of erroring. Once a block is detected, TEX skips retrying
+the native kernel for the rest of that process, so you only pay for the failed attempt once, not
+on every cook. There's nothing to configure — you'll just see a warning the first time it happens
+and your images render at the same quality either way.
+
 ---
 
 ## Error and warning code reference

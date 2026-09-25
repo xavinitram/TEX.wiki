@@ -232,6 +232,8 @@
 
 **Note on `fetch_time`/`sample_time`:** these read a host-provided out-of-batch frame source (a `FrameProvider`) that the ComfyUI node does not register — they need a standalone/engine host. Every other function on this page works from the stock ComfyUI node.
 
+**Note on the count:** TEX has **156 stdlib functions** (the count used elsewhere on this wiki). This table has 157 rows because `lerp` and `mix` are the same function under two callable names — one registry entry, two rows here.
+
 ## Related pages
 
 - [Language Basics](Language-Basics) — syntax these functions are called from

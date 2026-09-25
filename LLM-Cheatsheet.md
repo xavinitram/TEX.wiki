@@ -33,7 +33,7 @@ A GLSL-like per-pixel expression language for ComfyUI. You write one program; it
 4. **Spatial reads use `sample(@A, u, v)`** — indexing another pixel means sampling by normalized coordinate, not array indexing. Offsets are in `1/iw`, `1/ih` units.
 5. **`precision="auto"` is accuracy-safe, not a speedup** — leave `precision=fp32` unless you know you want the fp16 path.
 
-## Function signatures (157 stdlib functions)
+## Function signatures (156 stdlib functions)
 
 - **Math:** `sin(x) → float`  ·  `cos(x) → float`  ·  `tan(x) → float`  ·  `asin(x) → float`  ·  `acos(x) → float`  ·  `atan(x) → float`  ·  `atan2(y, x) → float`  ·  `sincos(x) → vec2`  ·  `sinh(x) → float`  ·  `cosh(x) → float`  ·  `tanh(x) → float`  ·  `pow(x, y) → float`  ·  `sqrt(x) → float`  ·  `exp(x) → float`  ·  `log(x) → float`  ·  `log2(x) → float`  ·  `log10(x) → float`  ·  `abs(x) → float`  ·  `sign(x) → float`  ·  `pow2(x) → float`  ·  `pow10(x) → float`  ·  `hypot(x, y) → float`  ·  `floor(x) → float`  ·  `ceil(x) → float`  ·  `round(x) → float`  ·  `trunc(x) → float`  ·  `fract(x) → float`  ·  `mod(x, y) → float`  ·  `degrees(x) → float`  ·  `radians(x) → float`  ·  `spow(x, y) → float`  ·  `sdiv(a, b) → float`  ·  `isnan(x) → float`  ·  `isinf(x) → float`
 - **Interpolation:** `min(a, b) → float`  ·  `max(a, b) → float`  ·  `clamp(x, lo, hi) → float`  ·  `lerp(a, b, t) → float`  ·  `mix(a, b, t) → float`  ·  `select(cond, a, b) → vec`  ·  `fit(x, inLo, inHi, outLo, outHi) → float`  ·  `step(edge, x) → float`  ·  `smoothstep(lo, hi, x) → float`
