@@ -1,232 +1,241 @@
-# Function Reference
+# TEX Function Reference
 
-Complete reference for the 124 built-in TEX functions, grouped by category. Each entry shows the signature, return type, and a brief description.
-
-**Return type notation:** `→ T` means the function always returns type T. `→ same` means the return type matches the first argument's type. `→ promoted` means the return type is the promoted type across all arguments.
-
----
+> **Generated** by `tools/gen_function_reference.py` from `TEX_HELP_DATA` +
+> the REG-1 registry + `FUNCTION_SIGNATURES`. Do not edit by hand — edit the
+> source and regenerate. The drift test (`test_doc4_reference`) keeps it current.
 
 ## Math
 
-These functions work element-wise on any numeric type (float, int, vec3, vec4).
+| Function | Signature | Description | Tags |
+|----------|-----------|-------------|------|
+| `sin` | `sin(x) → float` | Sine (radians). | — |
+| `cos` | `cos(x) → float` | Cosine (radians). | — |
+| `tan` | `tan(x) → float` | Tangent (radians). | — |
+| `asin` | `asin(x) → float` | Arcsine. Returns radians. | — |
+| `acos` | `acos(x) → float` | Arccosine. Returns radians. | — |
+| `atan` | `atan(x) → float` | Arctangent. Returns radians. | — |
+| `atan2` | `atan2(y, x) → float` | Two-argument arctangent. Returns radians. | — |
+| `sincos` | `sincos(x) → vec2` | Returns vec2(sin(x), cos(x)). More efficient than separate sin/cos calls. | — |
+| `sinh` | `sinh(x) → float` | Hyperbolic sine. | — |
+| `cosh` | `cosh(x) → float` | Hyperbolic cosine. | — |
+| `tanh` | `tanh(x) → float` | Hyperbolic tangent. | — |
+| `pow` | `pow(x, y) → float` | Raise x to the power y. | — |
+| `sqrt` | `sqrt(x) → float` | Square root. | — |
+| `exp` | `exp(x) → float` | e raised to the power x. | — |
+| `log` | `log(x) → float` | Natural logarithm (base e). | — |
+| `log2` | `log2(x) → float` | Logarithm base 2. | — |
+| `log10` | `log10(x) → float` | Logarithm base 10. | — |
+| `abs` | `abs(x) → float` | Absolute value. | — |
+| `sign` | `sign(x) → float` | Returns -1, 0, or 1. | — |
+| `pow2` | `pow2(x) → float` | 2 raised to the power x. | — |
+| `pow10` | `pow10(x) → float` | 10 raised to the power x. | — |
+| `hypot` | `hypot(x, y) → float` | Hypotenuse: sqrt(x*x + y*y). | — |
+| `floor` | `floor(x) → float` | Round down to nearest integer. | — |
+| `ceil` | `ceil(x) → float` | Round up to nearest integer. | — |
+| `round` | `round(x) → float` | Round to nearest integer. | — |
+| `trunc` | `trunc(x) → float` | Truncate toward zero (drop fractional part). | — |
+| `fract` | `fract(x) → float` | Fractional part: x - floor(x). | — |
+| `mod` | `mod(x, y) → float` | Modulo (remainder). | — |
+| `degrees` | `degrees(x) → float` | Convert radians to degrees. | — |
+| `radians` | `radians(x) → float` | Convert degrees to radians. | — |
+| `spow` | `spow(x, y) → float` | Sign-preserving power. Safe for negative x. | — |
+| `sdiv` | `sdiv(a, b) → float` | Safe divide. Returns 0 when b is zero. | — |
+| `isnan` | `isnan(x) → float` | Returns 1.0 if x is NaN, 0.0 otherwise. | — |
+| `isinf` | `isinf(x) → float` | Returns 1.0 if x is infinite, 0.0 otherwise. | — |
 
-| Function | Signature | Returns | Description |
-|----------|-----------|---------|-------------|
-| `sin(x)` | float/vec | → same | Sine (radians) |
-| `cos(x)` | float/vec | → same | Cosine (radians) |
-| `tan(x)` | float/vec | → same | Tangent (radians) |
-| `asin(x)` | float/vec | → same | Arcsine (radians). NaN for \|x\| > 1 |
-| `acos(x)` | float/vec | → same | Arccosine (radians). NaN for \|x\| > 1 |
-| `atan(x)` | float/vec | → same | Arctangent (radians), 1-arg form |
-| `atan2(y, x)` | float, float | → same | Arctangent of y/x with quadrant |
-| `sinh(x)` | float/vec | → same | Hyperbolic sine |
-| `cosh(x)` | float/vec | → same | Hyperbolic cosine |
-| `tanh(x)` | float/vec | → same | Hyperbolic tangent |
-| `sqrt(x)` | float/vec | → same | Square root. NaN for x < 0 |
-| `pow(x, y)` | float/vec, float/vec | → same | x raised to the power y |
-| `pow2(x)` | float/vec | → same | 2^x (two to the power x) |
-| `pow10(x)` | float/vec | → same | 10^x (ten to the power x) |
-| `exp(x)` | float/vec | → same | e^x |
-| `log(x)` | float/vec | → same | Natural logarithm. −Inf for x = 0 |
-| `log2(x)` | float/vec | → same | Base-2 logarithm |
-| `log10(x)` | float/vec | → same | Base-10 logarithm |
-| `abs(x)` | float/vec | → same | Absolute value |
-| `sign(x)` | float/vec | → same | −1.0, 0.0, or +1.0 |
-| `floor(x)` | float/vec | → same | Round toward −∞ |
-| `ceil(x)` | float/vec | → same | Round toward +∞ |
-| `round(x)` | float/vec | → same | Round to nearest integer |
-| `fract(x)` | float/vec | → same | Fractional part: x − floor(x) |
-| `mod(x, y)` | float/vec, float/vec | → same | x modulo y (same as `x % y`) |
-| `hypot(x, y)` | float, float | → same | sqrt(x² + y²), numerically stable |
-| `degrees(x)` | float/vec | → same | Radians to degrees |
-| `radians(x)` | float/vec | → same | Degrees to radians |
-| `isnan(x)` | float/vec | → float | 1.0 if x is NaN, else 0.0 |
-| `isinf(x)` | float/vec | → float | 1.0 if x is ±Inf, else 0.0 |
-| `spow(x, y)` | float/vec, float/vec | → same | Sign-safe power: sign(x) · \|x\|^y — avoids NaN on negative bases |
-| `sdiv(a, b)` | float/vec, float/vec | → same | Safe division: a/b, returns 0 when b ≈ 0 |
+## Interpolation
 
-**Edge cases to know:**
-- `sqrt(-1)` → NaN
-- `log(0)` → −Inf
-- `asin(2)` → NaN
-- `pow(0, -1)` → Inf
-- `mod(x, 0)` → NaN
+| Function | Signature | Description | Tags |
+|----------|-----------|-------------|------|
+| `min` | `min(a, b) → float` | Returns the smaller value. | — |
+| `max` | `max(a, b) → float` | Returns the larger value. | — |
+| `clamp` | `clamp(x, lo, hi) → float` | Clamp x to [lo, hi] range. | — |
+| `lerp` | `lerp(a, b, t) → float` | Linear interpolation from a to b by t. | — |
+| `mix` | `mix(a, b, t) → float` | Linear interpolation from a to b by t. | — |
+| `select` | `select(cond, a, b) → vec` | Pick a or b by cond, without an if. Both a and b are always computed — nothing is skipped — but this never syncs, so it stays capturable under CUDA graphs where an equivalent if on a per-pixel or uniform cond may not. | — |
+| `fit` | `fit(x, inLo, inHi, outLo, outHi) → float` | Remap x from [inLo, inHi] to [outLo, outHi]. | — |
+| `step` | `step(edge, x) → float` | Returns 0 if x < edge, 1 otherwise. | — |
+| `smoothstep` | `smoothstep(lo, hi, x) → float` | Smooth Hermite interpolation between lo and hi. | — |
 
----
+## Vector
 
-## Interpolation and clamping
-
-| Function | Signature | Returns | Description |
-|----------|-----------|---------|-------------|
-| `min(a, b)` | any, any | → promoted | Minimum of two values, element-wise |
-| `max(a, b)` | any, any | → promoted | Maximum of two values, element-wise |
-| `clamp(x, lo, hi)` | any, any, any | → same | Clamp x to [lo, hi] |
-| `lerp(a, b, t)` | any, any, float | → promoted | Linear interpolate: a + t·(b−a) |
-| `mix(a, b, t)` | any, any, float | → promoted | Alias for `lerp` — identical behavior |
-| `fit(v, oMin, oMax, nMin, nMax)` | 5 floats | → same | Remap v from [oMin, oMax] to [nMin, nMax] |
-| `smoothstep(lo, hi, x)` | float, float, float | → same | Smooth S-curve: 0 below lo, 1 above hi |
-| `step(edge, x)` | float, float | → same | 0.0 if x < edge, else 1.0 (hard threshold) |
-
-**`fit` example:**
-```c
-// Remap pixel brightness from [0.2, 0.8] range to [0, 1]
-float remapped = fit(luma(@image), 0.2, 0.8, 0.0, 1.0);
-```
-
-**`smoothstep` example:**
-```c
-float edge = smoothstep(0.3, 0.7, dist);  // smooth transition between 0.3 and 0.7
-```
-
----
-
-## Vector operations
-
-| Function | Signature | Returns | Description |
-|----------|-----------|---------|-------------|
-| `dot(a, b)` | vec, vec | → float | Dot product (scalar) |
-| `length(v)` | vec | → float | Vector magnitude (scalar) |
-| `distance(a, b)` | vec, vec | → float | Euclidean distance between two points |
-| `normalize(v)` | vec | → same | Unit vector in direction of v |
-| `cross(a, b)` | vec3, vec3 | → vec3 | Cross product (3D only) |
-| `reflect(i, n)` | vec, vec | → same | Reflect incident vector i around normal n |
-
-```c
-float dist    = distance(point, vec3(0.5, 0.5, 0.0));
-vec3  dir     = normalize(vec3(u - 0.5, v - 0.5, 0.0));
-float facing  = dot(dir, normal);
-vec3  mirror  = reflect(incident, surface_normal);
-```
-
----
-
-## Matrix operations
-
-| Function | Signature | Returns | Description |
-|----------|-----------|---------|-------------|
-| `transpose(m)` | mat3/mat4 | → same | Transpose matrix |
-| `determinant(m)` | mat3/mat4 | → float | Scalar determinant |
-| `inverse(m)` | mat3/mat4 | → same | Matrix inverse |
-
-See [Vectors, Arrays, and Matrices](Vectors-Arrays-and-Matrices) for matrix usage examples.
-
----
+| Function | Signature | Description | Tags |
+|----------|-----------|-------------|------|
+| `dot` | `dot(a, b) → float` | Dot product of two vectors. | — |
+| `length` | `length(v) → float` | Length (magnitude) of a vector. | — |
+| `distance` | `distance(a, b) → float` | Distance between two points. | — |
+| `normalize` | `normalize(v) → vec` | Unit vector in the same direction. | — |
+| `cross` | `cross(a, b) → vec3` | Cross product of two vec3 vectors. | — |
+| `reflect` | `reflect(v, n) → vec` | Reflect vector v around normal n. | — |
 
 ## Color
 
-| Function | Signature | Returns | Description |
-|----------|-----------|---------|-------------|
-| `luma(v)` | vec3/vec4 | → float | Perceptual luminance: 0.2126R + 0.7152G + 0.0722B |
-| `rgb2hsv(v)` | vec3 | → vec3 | Convert RGB to HSV. Result: H in [0,1], S in [0,1], V in [0,1] |
-| `hsv2rgb(v)` | vec3 | → vec3 | Convert HSV back to RGB |
+| Function | Signature | Description | Tags |
+|----------|-----------|-------------|------|
+| `luma` | `luma(rgb) → float` | Perceptual luminance of an RGB color. | — |
+| `hsv2rgb` | `hsv2rgb(hsv) → vec3` | Convert HSV color to RGB. | — |
+| `rgb2hsv` | `rgb2hsv(rgb) → vec3` | Convert RGB color to HSV. | — |
+| `srgb_to_linear` | `srgb_to_linear(c) → vec` | Gamma-encoded sRGB → linear-light. Blur/blend in linear to avoid halos. | — |
+| `linear_to_srgb` | `linear_to_srgb(c) → vec` | Linear-light → gamma-encoded sRGB (inverse of srgb_to_linear). | — |
+| `oklab_from_rgb` | `oklab_from_rgb(c) → vec3` | Linear RGB → OKLab. Mix/interpolate in OKLab for perceptually-even gradients. | — |
+| `oklab_to_rgb` | `oklab_to_rgb(lab) → vec3` | OKLab → linear RGB (inverse of oklab_from_rgb). | — |
+| `rec709_to_linear` | `rec709_to_linear(c) → vec` | Gamma-encoded Rec.709 → linear-light (BT.709 EOTF; distinct curve from sRGB). | — |
+| `linear_to_rec709` | `linear_to_rec709(c) → vec` | Linear-light → gamma-encoded Rec.709 (inverse of rec709_to_linear). | — |
+| `acescg_to_linear` | `acescg_to_linear(c) → vec3` | ACEScg (AP1, linear) → linear Rec.709/sRGB (D65) via a fixed 3×3 primary change. | — |
+| `linear_to_acescg` | `linear_to_acescg(c) → vec3` | Linear Rec.709/sRGB (D65) → ACEScg (AP1, linear) (inverse of acescg_to_linear). | — |
+| `apply_lut3d` | `apply_lut3d(rgb, lut) → vec3` | Trilinear 3D LUT lookup. `lut` is a bound [N,N,N,3] tensor (tex_io.lut.read_cube). | — |
+| `premultiply` | `premultiply(rgba) → vec4` | Straight → premultiplied alpha (rgb *= a). | — |
+| `unpremultiply` | `unpremultiply(rgba) → vec4` | Premultiplied → straight alpha (rgb /= a). | — |
+| `over` | `over(fg, bg) → vec4` | Porter-Duff 'over': composite fg atop bg (straight-alpha RGBA). | — |
+| `under` | `under(fg, bg) → vec4` | Composite fg under bg (= over(bg, fg)). | — |
+| `atop` | `atop(fg, bg) → vec4` | 'atop': fg confined to bg's coverage. | — |
+| `screen` | `screen(a, b) → vec` | Screen blend: 1 - (1-a)(1-b). Brightens. | — |
+| `overlay` | `overlay(a, b) → vec` | Overlay blend (multiply/screen by base). | — |
+| `hard_light` | `hard_light(a, b) → vec` | Hard-light blend (overlay with operands swapped). | — |
+| `soft_light` | `soft_light(a, b) → vec` | Soft-light blend (Pegtop, smooth). | — |
+| `color_dodge` | `color_dodge(a, b) → vec` | Color-dodge: brightens base by blend. | — |
+| `color_burn` | `color_burn(a, b) → vec` | Color-burn: darkens base by blend. | — |
+| `linear_light` | `linear_light(a, b) → vec` | Linear-light blend: clamp(a + 2b - 1). | — |
+| `vivid_light` | `vivid_light(a, b) → vec` | Vivid-light blend (burn/dodge by blend). | — |
 
-```c
-// Hue shift
-vec3 hsv = rgb2hsv(@image.rgb);
-hsv.r = fract(hsv.r + 0.1);    // shift hue by 0.1
-@OUT = hsv2rgb(hsv);
-```
+## Sampling
 
----
-
-## Spatial sampling
-
-All sampling functions return `vec4`. Out-of-bounds coordinates clamp to the image edge.
-
-| Function | Signature | Returns | Description |
-|----------|-----------|---------|-------------|
-| `fetch(@A, px, py)` | binding, int, int | → vec4 | Nearest-neighbor at pixel coordinates |
-| `sample(@A, u, v)` | binding, float, float | → vec4 | Bilinear at UV [0, 1] |
-| `sample_cubic(@A, u, v)` | binding, float, float | → vec4 | Catmull-Rom bicubic at UV [0, 1] |
-| `sample_lanczos(@A, u, v)` | binding, float, float | → vec4 | Lanczos-3 at UV [0, 1] |
-
----
-
-## Temporal sampling
-
-| Function | Signature | Returns | Description |
-|----------|-----------|---------|-------------|
-| `fetch_frame(@A, frame, px, py)` | binding, int, int, int | → vec4 | Nearest-neighbor from a specific frame |
-| `sample_frame(@A, frame, u, v)` | binding, int, float, float | → vec4 | Bilinear from a specific frame |
-
-Frame indices clamp to `[0, B-1]`. Safe to use on single-frame images.
-
----
+| Function | Signature | Description | Tags |
+|----------|-----------|-------------|------|
+| `sample` | `sample(img, u, v) → vec` | Bilinear sample at normalized UV coordinates. | spatial, non-local |
+| `fetch` | `fetch(img, px, py) → vec` | Nearest-neighbor fetch at pixel coordinates. | spatial, non-local |
+| `sample_cubic` | `sample_cubic(img, u, v) → vec` | Bicubic (Catmull-Rom) sampling. | spatial, non-local |
+| `sample_lanczos` | `sample_lanczos(img, u, v) → vec` | Lanczos-3 high-quality sampling. | spatial, non-local |
+| `sample_mip` | `sample_mip(img, u, v, lod) → vec` | Mipmap sampling with LOD. 0 = full res, 1 = half, etc. Trilinear between levels. | spatial, sync, non-local |
+| `sample_mip_gauss` | `sample_mip_gauss(img, u, v, lod) → vec` | Gaussian-prefiltered mipmap sampling. Smoother pyramid (sigma=1.13) gives ~5 dB better exponential blur accuracy vs sample_mip. | spatial, sync, non-local |
+| `gauss_blur` | `gauss_blur(img, sigma) → vec` | Separable Gaussian blur. Kernel radius ≈ 3×sigma pixels. Replicate border padding. | spatial, sync, non-local |
+| `bilateral_filter` | `bilateral_filter(img, spatial_sigma, range_sigma) → vec` | Edge-preserving smoothing: blurs within regions but keeps edges. Window capped at 7×7. | spatial, sync, non-local |
+| `convolve` | `convolve(img, kernel[, normalize]) → vec` | General image-kernel convolution (the kernel is flipped, not correlated). kernel is a second IMAGE/MASK binding, read whole; kernel size in [1,257]. Its channel count broadcasts (1 plane -> every image channel) or weights per channel (== image channels, depthwise). normalize=1 (default) divides by the per-channel kernel sum; 0 returns the raw weighted sum. Replicate border padding. | spatial, sync, non-local |
+| `patch_dist` | `patch_dist(img, dx, dy, radius) → float` | Mean squared difference between the patch at this pixel and the patch at (dx, dy) pixels away. The non-local-means core. | spatial, sync, non-local |
+| `erode` | `erode(img, radius) → vec` | Morphological erosion (local min over a (2r+1)² square). Shrinks bright regions. | sync, non-local |
+| `dilate` | `dilate(img, radius) → vec` | Morphological dilation (local max). Grows bright regions. | sync, non-local |
+| `fetch_frame` | `fetch_frame(img, frame, px, py) → vec` | Nearest-neighbor fetch from a specific batch frame. | spatial, non-local |
+| `sample_frame` | `sample_frame(img, frame, u, v) → vec` | Bilinear sample from a specific batch frame. | spatial, non-local |
+| `sample_grad` | `sample_grad(img, u, v) → vec2` | Image gradient (Sobel) at UV. Returns vec2(dI/dx, dI/dy) of luminance. | spatial, non-local |
 
 ## Noise
 
-| Function | Signature | Returns | Description |
-|----------|-----------|---------|-------------|
-| `perlin(x, y)` | float, float | → float | 2D Perlin gradient noise, range [−1, 1] |
-| `simplex(x, y)` | float, float | → float | 2D Simplex noise, range [−1, 1], fewer artifacts |
-| `fbm(x, y, octaves)` | float, float, int | → float | Fractional Brownian Motion (multi-octave Perlin), octaves 1–10 |
+| Function | Signature | Description | Tags |
+|----------|-----------|-------------|------|
+| `perlin` | `perlin(x, y) → float` | 2D Perlin noise. Returns value in [-1, 1]. | — |
+| `simplex` | `simplex(x, y) → float` | 2D Simplex noise. Returns value in [-1, 1]. | — |
+| `fbm` | `fbm(x, y, octaves) → float` | Fractal Brownian Motion (multi-octave Perlin). | sync |
+| `worley_f1` | `worley_f1(x, y) → float` | Worley (cellular) noise — distance to nearest cell center. | — |
+| `worley_f2` | `worley_f2(x, y) → float` | Worley noise — distance to second-nearest cell center. | — |
+| `voronoi` | `voronoi(x, y) → float` | Alias of worley_f1 — distance to the nearest feature point. For a per-cell value use worley_id. | — |
+| `worley_id` | `worley_id(x, y) → float` | Worley cell id: a stable value in [0, 1] per cell of worley_f1's nearest feature point. | — |
+| `billow` | `billow(x, y, octaves) → float` | Billowy noise — abs(fbm). Puffy cloud shapes. | sync |
+| `turbulence` | `turbulence(x, y, octaves) → float` | Turbulence — sum of abs(noise) per octave. Veiny patterns. | sync |
+| `ridged` | `ridged(x, y, octaves) → float` | Ridged multifractal — sharp ridges, good for mountains. | sync |
+| `flow` | `flow(x, y, angle) → float` | Flow noise — Perlin rotated by angle per octave. Avoids static patterns. | sync |
+| `curl` | `curl(x, y) → vec2` | Curl of 2D noise field. Returns a divergence-free vector. | — |
+| `alligator` | `alligator(x, y) → float` | Alligator noise — cellular crack patterns. | sync |
 
-Scale inputs by frequency: `perlin(u * 8.0, v * 8.0)` gives 8× detail.
-Remap output to [0, 1]: `n * 0.5 + 0.5`.
+## SDF & Smooth
+
+| Function | Signature | Description | Tags |
+|----------|-----------|-------------|------|
+| `sdf_circle` | `sdf_circle(px, py, radius) → float` | Signed distance to a circle centered at the origin (offset px/py to move it). Negative inside, positive outside. | — |
+| `sdf_box` | `sdf_box(px, py, half_w, half_h) → float` | Signed distance to an axis-aligned box centered at the origin (half-extents half_w/half_h). | — |
+| `sdf_line` | `sdf_line(x, y, x1, y1, x2, y2) → float` | Distance to line segment. | — |
+| `sdf_polygon` | `sdf_polygon(px, py, radius, sides) → float` | Signed distance to a regular polygon (sides>=3) centered at the origin. | — |
+| `smin` | `smin(a, b, k) → float\|vec` | Smooth minimum. Polynomial blending with radius k. Works on scalars and vectors. | — |
+| `smax` | `smax(a, b, k) → float\|vec` | Smooth maximum. Polynomial blending with radius k. Works on scalars and vectors. | — |
+
+## Image Stats
+
+| Function | Signature | Description | Tags |
+|----------|-----------|-------------|------|
+| `img_min` | `img_min(img) → vec` | Per-channel minimum across the entire image. | non-local |
+| `img_max` | `img_max(img) → vec` | Per-channel maximum across the entire image. | non-local |
+| `img_mean` | `img_mean(img) → vec` | Per-channel mean (average) of the image. | non-local |
+| `img_sum` | `img_sum(img) → vec` | Per-channel sum of all pixel values. | non-local |
+| `img_median` | `img_median(img) → vec` | Per-channel median of the image. | non-local |
+| `img_width` | `img_width(img) → float` | Width in pixels of an image or mask (a uniform reads 1; iw is the cook grid). | non-local |
+| `img_height` | `img_height(img) → float` | Height in pixels of an image or mask (a uniform reads 1; ih is the cook grid). | non-local |
+
+## Strings
+
+| Function | Signature | Description | Tags |
+|----------|-----------|-------------|------|
+| `str` | `str(x) → string` | Convert a number to a string. | — |
+| `replace` | `replace(s, old, new) → string` | Replace all occurrences of old with new. | — |
+| `strip` | `strip(s) → string` | Remove leading/trailing whitespace. | — |
+| `lower` | `lower(s) → string` | Convert to lowercase. | — |
+| `upper` | `upper(s) → string` | Convert to uppercase. | — |
+| `contains` | `contains(s, sub) → float` | Returns 1.0 if s contains sub, 0.0 otherwise. | — |
+| `startswith` | `startswith(s, prefix) → float` | Returns 1.0 if s starts with prefix. | — |
+| `endswith` | `endswith(s, suffix) → float` | Returns 1.0 if s ends with suffix. | — |
+| `find` | `find(s, sub) → float` | Index of first occurrence, or -1.0 if not found. | — |
+| `substr` | `substr(s, start, len?) → string` | Extract a substring. len is optional. | — |
+| `len` | `len(x) → float` | Length of a string, array, or vec-array (element count). | — |
+| `repeat` | `repeat(s, n) → string` | Repeat a string N times. | — |
+| `str_reverse` | `str_reverse(s) → string` | Reverse a string. | — |
+| `matches` | `matches(s, pattern) → float` | Returns 1.0 if the whole string matches the regex pattern, else 0.0. | — |
+| `hash` | `hash(s) → string` | Deterministic string hash (SHA-256 hex, first 16 chars). | — |
+| `hash_float` | `hash_float(s) → float` | Deterministic hash of a string to a float in [0, 1). | — |
+| `hash_int` | `hash_int(s, max?) → int` | Deterministic hash of a string to a non-negative int (optional exclusive max). | — |
+| `to_int` | `to_int(s) → int` | Parse a string as an integer. | — |
+| `to_float` | `to_float(s) → float` | Parse a string as a float. | — |
+| `sanitize_filename` | `sanitize_filename(s) → string` | Remove unsafe characters for use in file paths. | — |
+| `format` | `format(fmt, ...) → string` | Python-style {} placeholders, filled in order; specs like {:04d} and {:.2f} work. A whole number formats as an int. % sequences are not placeholders. | — |
+| `split` | `split(s, sep) → string[]` | Split string into array by separator. | — |
+| `lstrip` | `lstrip(s) → string` | Remove leading whitespace. | — |
+| `rstrip` | `rstrip(s) → string` | Remove trailing whitespace. | — |
+| `pad_left` | `pad_left(s, width, fill) → string` | Pad string on the left to reach width. | — |
+| `pad_right` | `pad_right(s, width, fill) → string` | Pad string on the right to reach width. | — |
+| `count` | `count(s, sub) → float` | Count non-overlapping occurrences of sub in s. | — |
+| `char_at` | `char_at(s, idx) → string` | Character at index (0-based). | — |
+
+## Arrays
+
+| Function | Signature | Description | Tags |
+|----------|-----------|-------------|------|
+| `sort` | `sort(arr) → array` | Sort array elements in ascending order. | — |
+| `reverse` | `reverse(arr) → array` | Reverse array element order. | — |
+| `arr_sum` | `arr_sum(arr) → float` | Sum of all array elements. | — |
+| `arr_min` | `arr_min(arr) → float` | Minimum value in array. | — |
+| `arr_max` | `arr_max(arr) → float` | Maximum value in array. | — |
+| `median` | `median(arr) → float` | Median value of array. | — |
+| `arr_avg` | `arr_avg(arr) → float` | Average of all array elements. | — |
+| `join` | `join(arr, sep) → string` | Concatenate string array with separator. | — |
+
+## Matrix
+
+| Function | Signature | Description | Tags |
+|----------|-----------|-------------|------|
+| `transpose` | `transpose(m) → mat` | Transpose a matrix. | — |
+| `determinant` | `determinant(m) → float` | Compute the determinant. | — |
+| `inverse` | `inverse(m) → mat` | Compute the matrix inverse. | — |
+
+## Batch / Temporal
+
+| Function | Signature | Description | Tags |
+|----------|-----------|-------------|------|
+| `fetch_frame` | `fetch_frame(img, frame, px, py) → vec` | Nearest-neighbor fetch from a specific batch frame. | spatial, non-local |
+| `sample_frame` | `sample_frame(img, frame, u, v) → vec` | Bilinear sample from a specific batch frame. | spatial, non-local |
+| `fetch_time` | `fetch_time(source, t, px, py) → vec` | Nearest-neighbour read of a HOST source at time t (DATA-7). Needs a registered FrameProvider. | spatial, sync, non-local |
+| `sample_time` | `sample_time(source, t, u, v) → vec` | Bilinear sample of a HOST source at time t (DATA-7). Needs a registered FrameProvider. | spatial, sync, non-local |
+
+## Debugging
+
+| Function | Signature | Description | Tags |
+|----------|-----------|-------------|------|
+| `debug_print` | `debug_print(label, value[, x, y]) → value` | Probe a value at a pixel — records it for the node's HUD and returns the value unchanged (a print-style debug tap). Interpreter-only; a compiled tier falls back so the probe always fires. | sync |
 
 ---
 
-## Image reductions
+**Note on `fetch_time`/`sample_time`:** these read a host-provided out-of-batch frame source (a `FrameProvider`) that the ComfyUI node does not register — they need a standalone/engine host. Every other function on this page works from the stock ComfyUI node.
 
-| Function | Signature | Returns | Description |
-|----------|-----------|---------|-------------|
-| `img_mean(@A)` | binding | → same type | Mean of all pixels, per channel, per frame |
-| `img_min(@A)` | binding | → same type | Minimum per channel per frame |
-| `img_max(@A)` | binding | → same type | Maximum per channel per frame |
-| `img_sum(@A)` | binding | → same type | Sum of all pixels per channel per frame |
-| `img_median(@A)` | binding | → same type | Median per channel per frame |
+## Related pages
 
-Results broadcast back to full `[B, H, W, C]` for use in per-pixel expressions.
-
----
-
-## String functions
-
-| Function | Signature | Returns | Description |
-|----------|-----------|---------|-------------|
-| `str(x)` | number | → string | Convert number to string |
-| `len(s)` | string | → float | Character count |
-| `replace(s, old, new)` | string, string, string | → string | Replace all occurrences |
-| `strip(s)` | string | → string | Trim leading/trailing whitespace |
-| `lower(s)` | string | → string | Convert to lowercase |
-| `upper(s)` | string | → string | Convert to uppercase |
-| `contains(s, sub)` | string, string | → float | 1.0 if sub found, else 0.0 |
-| `startswith(s, prefix)` | string, string | → float | 1.0 if prefix matches |
-| `endswith(s, suffix)` | string, string | → float | 1.0 if suffix matches |
-| `find(s, sub)` | string, string | → float | Index of sub, or −1.0 |
-| `substr(s, start)` | string, number | → string | Substring from start (0-indexed) |
-| `substr(s, start, len)` | string, number, number | → string | Substring with length limit |
-| `to_int(s)` | string | → int | Parse integer |
-| `to_float(s)` | string | → float | Parse float |
-| `sanitize_filename(s)` | string | → string | Remove illegal filename characters |
-
----
-
-## Array functions
-
-| Function | Signature | Returns | Description |
-|----------|-----------|---------|-------------|
-| `sort(arr)` | array | → same array type | Ascending sort (per-channel for vec, alphabetical for strings) |
-| `reverse(arr)` | array | → same array type | Reverse element order |
-| `arr_sum(arr)` | array | → element type | Sum of all elements |
-| `arr_min(arr)` | array | → element type | Minimum element |
-| `arr_max(arr)` | array | → element type | Maximum element |
-| `arr_avg(arr)` | array | → element type | Mean of elements |
-| `median(arr)` | array | → element type | Median element (or per-channel median for vec arrays) |
-| `len(arr)` | array | → float | Number of elements |
-| `join(arr, sep)` | string array, string | → string | Concatenate with separator |
-
-Note: `len()` works on both strings and arrays — the argument type determines behavior.
-
----
-
-## Quick find: functions by task
-
-**Blur / filter:** `fetch`, `sort`, `median`
-**Noise / procedural:** `perlin`, `simplex`, `fbm`
-**Color grading:** `luma`, `rgb2hsv`, `hsv2rgb`, `lerp`, `clamp`, `fit`, `smoothstep`
-**Sampling / warp:** `sample`, `sample_cubic`, `sample_lanczos`
-**Temporal:** `fetch_frame`, `sample_frame`
-**Image stats:** `img_mean`, `img_min`, `img_max`
-**String handling:** `str`, `replace`, `lower`, `upper`, `strip`, `join`, `sanitize_filename`
-**Safe math:** `spow`, `sdiv`, `clamp`, `max`
+- [Language Basics](Language-Basics) — syntax these functions are called from
+- [Sampling, Noise, and Color](Sampling-Noise-and-Color) — sampling/noise/color functions with worked examples
+- [Vectors, Arrays, and Matrices](Vectors-Arrays-and-Matrices) — array and matrix functions in context
+- [Working with Strings](Working-with-Strings) — string functions in context
+- [Error Codes](Error-Codes) — what it means when a call doesn't type-check

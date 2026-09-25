@@ -71,6 +71,12 @@ Frame indices are clamped to `[0, B-1]`. Reading `fi - 1` on frame 0 returns fra
 vec4 reference = sample_frame(@frames, 0, u, v);   // always read frame 0
 ```
 
+There are also host-source twins, `fetch_time(source, t, px, py)` and `sample_time(source, t, u,
+v)`, that read a frame the current batch doesn't contain — useful for reading "one frame ahead"
+of a video the node hasn't been handed yet. They need a registered `FrameProvider`, which the
+stock ComfyUI node doesn't set up; see [Running TEX Standalone](Running-TEX-Standalone) if you're
+building a host that does.
+
 ---
 
 ## Recipes

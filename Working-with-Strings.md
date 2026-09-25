@@ -144,6 +144,36 @@ string ext   = substr(@filename, find(@filename, "."));   // extract extension
 string safe  = sanitize_filename(@path);
 ```
 
+### Formatting, padding, and hashing
+
+| Function | Signature | Description |
+|----------|-----------|--------------|
+| `format(fmt, ...)` | `string, ... → string` | Python-style `{}` placeholders, filled in order; `{:04d}` and `{:.2f}` specs work. `%` sequences are **not** placeholders. |
+| `split(s, sep)` | `string, string → string[]` | Split into a string array by separator |
+| `lstrip(s)` / `rstrip(s)` | `string → string` | Remove leading / trailing whitespace only (vs. `strip()`, which does both) |
+| `pad_left(s, width, fill)` | `string, number, string → string` | Pad on the left to reach `width` |
+| `pad_right(s, width, fill)` | `string, number, string → string` | Pad on the right to reach `width` |
+| `count(s, sub)` | `string, string → float` | Count non-overlapping occurrences of `sub` |
+| `char_at(s, idx)` | `string, number → string` | Character at index (0-based) |
+| `str_reverse(s)` | `string → string` | Reverse a string |
+| `matches(s, pattern)` | `string, string → float` | 1.0 if the whole string matches the regex `pattern`, else 0.0 |
+| `hash(s)` | `string → string` | Deterministic hash (SHA-256 hex, first 16 chars) |
+| `hash_float(s)` | `string → float` | Deterministic hash to a float in `[0, 1)` |
+| `hash_int(s, max?)` | `string, number? → int` | Deterministic hash to a non-negative int (optional exclusive `max`) |
+
+```c
+string tag = "frame_" + format("{:04d}", int(fi));   // "frame_0007"
+string id  = pad_left(str(int(fi)), 5, "0");          // "00007"
+
+// A repeatable per-string pseudo-random pick (e.g. one variant per filename)
+float pick = hash_float(@base_name);
+@OUT = (pick < 0.5) ? @variant_a : @variant_b;
+```
+
+`hash_float`/`hash_int` are handy for turning a string identifier (a filename, a prompt tag)
+into a repeatable-but-scattered numeric value — the same input string always hashes to the
+same output.
+
 ---
 
 ## Common recipes

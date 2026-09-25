@@ -55,6 +55,49 @@ Sharpest reconstruction with minimal ringing. Best for resampling and upscaling.
 
 ---
 
+## Blur and filtering functions
+
+Unlike `fetch`/`sample`, these read a *neighborhood* rather than a single point — TEX knows how
+far each one reaches and tiles them correctly under memory pressure (see [Interactive
+Cooking](Interactive-Cooking)).
+
+| Function | Description |
+|----------|-------------|
+| `gauss_blur(@A, sigma)` | Separable Gaussian blur. Kernel radius ≈ 3×sigma pixels. |
+| `bilateral_filter(@A, sigma_s, sigma_r)` | Edge-preserving blur — smooths within regions, keeps edges. Window capped at 7×7. |
+| `erode(@A, radius)` | Morphological erosion (local min) — shrinks bright regions/masks. |
+| `dilate(@A, radius)` | Morphological dilation (local max) — grows bright regions/masks. |
+| `convolve(@A, kernel[, normalize])` | General image-kernel convolution. `kernel` is a second IMAGE/MASK binding read whole (1–257 taps per axis); one plane broadcasts to every channel, or a matching channel count weights per channel. `normalize=1` (default) divides by the kernel sum. |
+| `patch_dist(@A, dx, dy, radius)` | Mean squared difference between the patch at this pixel and the patch `(dx, dy)` pixels away — the core of a non-local-means denoiser. |
+
+```c
+f$sigma = 2.0;
+@OUT = gauss_blur(@image, $sigma);
+
+f$radius = 3.0;
+@mask = erode(@mask, $radius);   // shrink a matte
+
+// Blur one image using a second image as the convolution kernel
+@OUT = convolve(@image, @kernel_image);
+```
+
+### Mipmap sampling
+
+For a blur whose radius scrubs live, sampling a precomputed mip chain is far cheaper than
+re-blurring every frame:
+
+| Function | Description |
+|----------|-------------|
+| `sample_mip(@A, u, v, lod)` | Mipmap sample with LOD. `lod=0` is full res, `1` is half, trilinear between levels. |
+| `sample_mip_gauss(@A, u, v, lod)` | Same, but the pyramid is Gaussian-prefiltered — smoother, closer to a true exponential blur. |
+
+```c
+f$lod = 2.0;
+@OUT = sample_mip_gauss(@image, u, v, $lod);
+```
+
+---
+
 ## Cross-frame sampling
 
 Read pixels from a different frame in the batch. Useful for temporal effects.
@@ -109,6 +152,34 @@ float n = fbm(u * 4.0, v * 4.0, 6);    // 6 octaves of detail
 ```
 
 Higher octaves = more detail = more compute. For most effects, 4–6 octaves is a good range.
+
+### The rest of the noise family
+
+Beyond `perlin`/`simplex`/`fbm`, TEX ships several noise variants tuned for different looks —
+all `float`-returning unless noted, all frequency-scaled the same way (`fn(u * freq, v * freq)`):
+
+| Function | Description |
+|----------|-------------|
+| `billow(x, y, octaves)` | `abs(fbm)` — puffy, cloud-like shapes instead of smooth rolling ones |
+| `turbulence(x, y, octaves)` | Sum of `abs(noise)` per octave — veiny/marbled patterns |
+| `ridged(x, y, octaves)` | Ridged multifractal — sharp ridges, good for mountains/terrain |
+| `flow(x, y, angle)` | Perlin rotated by `angle` per octave — avoids the static look of plain fbm |
+| `curl(x, y)` | Curl of a 2D noise field — returns `vec2`, always divergence-free (good for flow-like distortion) |
+| `worley_f1(x, y)` | Worley/cellular noise — distance to the nearest cell center |
+| `worley_f2(x, y)` | Distance to the *second*-nearest cell center |
+| `voronoi(x, y)` | Alias of `worley_f1` |
+| `worley_id(x, y)` | A stable per-cell id in `[0, 1]` — use this (not `worley_f1`'s distance) when you want one color per cell |
+| `alligator(x, y)` | Cellular crack patterns |
+
+```c
+// Voronoi cells, one flat color per cell
+float id = worley_id(u * 10.0, v * 10.0);
+@OUT = vec3(fract(id * 17.0), fract(id * 29.0), fract(id * 53.0));
+
+// Curl-noise distortion
+vec2 c = curl(u * 4.0, v * 4.0);
+@OUT = sample(@image, u + c.x * 0.02, v + c.y * 0.02);
+```
 
 ### Procedural cloud example
 
@@ -200,6 +271,73 @@ hsv.g = clamp(hsv.g * $boost, 0.0, 1.0);
 
 ---
 
+## Linear-light color conversions
+
+Blurring, blending, and lighting math done on gamma-encoded pixels (ordinary sRGB image data)
+produces subtly wrong results — dark halos around bright edges, blends that look muddier or
+brighter than they should. The fix is to convert to a **linear-light** representation first,
+do the math there, then convert back:
+
+| Function | Description |
+|----------|-------------|
+| `srgb_to_linear(c)` | Gamma-encoded sRGB → linear light |
+| `linear_to_srgb(c)` | Linear light → gamma-encoded sRGB (inverse) |
+| `rec709_to_linear(c)` | Gamma-encoded Rec.709 → linear light — a distinct curve from sRGB, matters for broadcast/video sources |
+| `linear_to_rec709(c)` | Linear light → gamma-encoded Rec.709 (inverse) |
+| `oklab_from_rgb(c)` | Linear RGB → OKLab — a perceptually-even space, good for mixing/interpolating hues without the muddy midpoints RGB lerp gives you |
+| `oklab_to_rgb(lab)` | OKLab → linear RGB (inverse) |
+| `acescg_to_linear(c)` | ACEScg (AP1 primaries) → linear Rec.709/sRGB, via a fixed 3×3 matrix |
+| `linear_to_acescg(c)` | Linear Rec.709/sRGB → ACEScg (inverse) |
+| `apply_lut3d(rgb, lut)` | Trilinear 3D LUT lookup. `lut` is a second binding holding an `[N,N,N,3]` tensor (load a `.cube` file on the host side and wire it in) |
+
+```c
+// Blur that respects linear light — no dark-halo fringing on hard edges
+vec3 lin = srgb_to_linear(@image.rgb);
+vec3 blurred = gauss_blur(vec4(lin, 1.0), 4.0).rgb;   // blur in linear space
+@OUT = linear_to_srgb(blurred);
+
+// Perceptually-even hue mix (OKLab) instead of a muddy RGB lerp
+vec3 a = oklab_from_rgb(@base.rgb);
+vec3 b = oklab_from_rgb(@overlay.rgb);
+@OUT = oklab_to_rgb(lerp(a, b, 0.5));
+```
+
+`apply_lut3d` needs a LUT loaded and wired as an ordinary image-shaped binding — see
+`examples/` for a worked `.cube`-driven grade.
+
+---
+
+## Compositing and blend modes
+
+Standard Porter-Duff compositing and the familiar blend-mode family, all working directly on
+`vec3`/`vec4`:
+
+| Function | Description |
+|----------|-------------|
+| `premultiply(rgba)` | Straight → premultiplied alpha (`rgb *= a`) |
+| `unpremultiply(rgba)` | Premultiplied → straight alpha (`rgb /= a`) |
+| `over(fg, bg)` | Porter-Duff "over" — composite `fg` atop `bg` (straight-alpha RGBA) |
+| `under(fg, bg)` | `fg` composited under `bg` (`= over(bg, fg)`) |
+| `atop(fg, bg)` | "atop" — `fg` confined to `bg`'s coverage |
+| `screen(a, b)` | `1 - (1-a)(1-b)` — brightens |
+| `overlay(a, b)` | Multiply/screen depending on the base value |
+| `hard_light(a, b)` | Overlay with the operands swapped |
+| `soft_light(a, b)` | Pegtop soft-light — gentler than hard-light |
+| `color_dodge(a, b)` | Brightens the base by the blend value |
+| `color_burn(a, b)` | Darkens the base by the blend value |
+| `linear_light(a, b)` | `clamp(a + 2b - 1)` |
+| `vivid_light(a, b)` | Burn/dodge combined, split at 0.5 |
+
+```c
+// Composite a straight-alpha foreground over a background
+@OUT = over(@fg, @bg);
+
+// Screen blend
+@OUT = screen(@base.rgb, @overlay.rgb);
+```
+
+---
+
 ## Image reduction functions
 
 Compute statistics across the entire image. Results are broadcast-friendly tensors that you can use directly in per-pixel expressions.
@@ -211,8 +349,16 @@ Compute statistics across the entire image. Results are broadcast-friendly tenso
 | `img_max(@A)` | same type as @A | Maximum per channel |
 | `img_sum(@A)` | same type as @A | Sum of all pixels per channel |
 | `img_median(@A)` | same type as @A | Median per channel |
+| `img_width(@A)` | float | Width in pixels of *this specific binding* — not the cook grid |
+| `img_height(@A)` | float | Height in pixels of *this specific binding* — not the cook grid |
 
 Each frame in a batch is reduced independently. Results broadcast naturally via PyTorch.
+
+`img_width`/`img_height` answer a different question than the built-in `iw`/`ih`: `iw`/`ih` are
+the *cook grid* (the broadcast consensus across every binding the program reads), while
+`img_width(@A)`/`img_height(@A)` report the extent of one particular binding — useful when a
+second input (a convolution kernel, a mask at another resolution) doesn't share the main
+image's size.
 
 ### Auto-levels
 

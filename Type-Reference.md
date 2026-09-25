@@ -47,6 +47,22 @@ float result = n + f;   // n promotes to float → 3.0 + 0.5
 
 ## Vector types
 
+### `vec2`
+
+A 2-component vector. Not an output type — you won't assign it to `@OUT` — but it's the return
+type of a handful of built-ins (`curl()`, `sample_grad()`, `sincos()`) and useful for manual UV
+math.
+
+```c
+vec2 uv = vec2(u, v);
+vec2 grad = sample_grad(@image, u, v);   // vec2(dI/dx, dI/dy)
+float d = distance(vec2(u, v), vec2(0.5, 0.5));
+```
+
+Constructors:
+- `vec2(x, y)` — two explicit values
+- `vec2(scalar)` — broadcast: `vec2(0.5)` = `vec2(0.5, 0.5)`
+
 ### `vec3`
 
 A 3-component vector. Typically represents RGB color, but can hold any 3D data.
@@ -140,7 +156,7 @@ string tags[] = {"a", "b", "c"};      // string array, initialized
 float values[] = {1.0, 2.0, 3.0};     // float array, initialized
 ```
 
-- Element types: `float`, `int`, `vec3`, `vec4`, `string`
+- Element types: `float`, `int`, `vec2`, `vec3`, `vec4`, `string`
 - Maximum **1024 elements**
 - Arrays are always fixed size — you cannot resize them
 - Out-of-bounds access is **clamped**, not an error

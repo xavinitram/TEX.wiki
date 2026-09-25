@@ -18,6 +18,8 @@ Tokenization errors — a character or literal the scanner can't read (bad numbe
 
 Lexer. See the message shown with the code for the specific cause and fix; the class is described above.
 
+**Reachable only through the API-level AST, not from TEX source.** the `code=` default of `LexerError.__init__`; every call site in the tree passes an explicit `code=`, so nothing constructs the default.
+
 ### E1001
 
 Lexer. See the message shown with the code for the specific cause and fix; the class is described above.
@@ -102,6 +104,8 @@ Type errors — an operation on the wrong type (vec/scalar/matrix/string/array m
 
 Type checker. See the message shown with the code for the specific cause and fix; the class is described above.
 
+**Reachable only through the API-level AST, not from TEX source.** the `code=` default of `TypeCheckError.__init__`; every call site in the tree passes an explicit `code=`, so nothing constructs the default.
+
 ### E3001
 
 Type checker. See the message shown with the code for the specific cause and fix; the class is described above.
@@ -134,9 +138,15 @@ Type checker. See the message shown with the code for the specific cause and fix
 
 Type checker. See the message shown with the code for the specific cause and fix; the class is described above.
 
+### E3015
+
+Type checker. See the message shown with the code for the specific cause and fix; the class is described above.
+
 ### E3100
 
 Type checker. See the message shown with the code for the specific cause and fix; the class is described above.
+
+**Reachable only through the API-level AST, not from TEX source.** "unknown type name" — a declared type is grammar-gated to the parser's type keywords, and every one of those keywords is a key of the type-name table, so parsed source can never reach the unknown-type branch.
 
 ### E3101
 
@@ -186,6 +196,10 @@ Type checker. See the message shown with the code for the specific cause and fix
 
 Type checker. See the message shown with the code for the specific cause and fix; the class is described above.
 
+### E3304
+
+Type checker. See the message shown with the code for the specific cause and fix; the class is described above.
+
 ### E3400
 
 Type checker. See the message shown with the code for the specific cause and fix; the class is described above.
@@ -199,6 +213,10 @@ Type checker. See the message shown with the code for the specific cause and fix
 Type checker. See the message shown with the code for the specific cause and fix; the class is described above.
 
 ### E3500
+
+Type checker. See the message shown with the code for the specific cause and fix; the class is described above.
+
+### E3501
 
 Type checker. See the message shown with the code for the specific cause and fix; the class is described above.
 
@@ -222,6 +240,8 @@ Type checker. See the message shown with the code for the specific cause and fix
 
 Type checker. See the message shown with the code for the specific cause and fix; the class is described above.
 
+**Reachable only through the API-level AST, not from TEX source.** "array literal outside a declaration" — `{...}` is parsed only as an array declaration's initializer, so parsed source can never produce a standalone array literal for this branch to see.
+
 ## Optimizer (`E4xxx`)
 
 Errors surfaced while optimizing the checked AST (rare; usually indicates an internal invariant — please file an issue with the program).
@@ -232,7 +252,7 @@ Optimizer. See the message shown with the code for the specific cause and fix; t
 
 ## Compile / cache (`E5xxx`)
 
-Errors compiling or loading a cached program (codegen fell back, a cache artifact was rejected).
+Errors from the compile and artifact-cache layer — a program that could not be compiled for the requested tier, a cached artifact that was rejected as unusable (wrong epoch, corrupt, or built by a different code version), or a compile-time argument a pass could not resolve. A codegen tier FALLING BACK is not one of these: that is a routing decision the engine makes silently and reports through the tier trace, not an error.
 
 ### E5001
 
@@ -310,6 +330,38 @@ Runtime / node. See the message shown with the code for the specific cause and f
 
 Runtime / node. See the message shown with the code for the specific cause and fix; the class is described above.
 
+## Host I/O (`E7xxx`)
+
+Host source and binding errors (DATA-7 / IO-1) — reading a frame through a host `FrameProvider`, or wiring a binding whose value TEX cannot type. These name the HOST's side of the seam: no provider registered, a provider that raised, a time that varies per pixel, a frame of the wrong shape, or a promised binding that has not landed.
+
+### E7001
+
+Host I/O. See the message shown with the code for the specific cause and fix; the class is described above.
+
+### E7002
+
+Host I/O. See the message shown with the code for the specific cause and fix; the class is described above.
+
+### E7003
+
+Host I/O. See the message shown with the code for the specific cause and fix; the class is described above.
+
+### E7004
+
+Host I/O. See the message shown with the code for the specific cause and fix; the class is described above.
+
+### E7005
+
+Host I/O. See the message shown with the code for the specific cause and fix; the class is described above.
+
+### E7006
+
+Host I/O. See the message shown with the code for the specific cause and fix; the class is described above.
+
+### E7007
+
+Host I/O. See the message shown with the code for the specific cause and fix; the class is described above.
+
 ## Tools (`E9xxx`)
 
 Tool errors — building or preflighting a `.textool` bundle failed (a fused-tool graphspec is malformed, or its stages don't compile together). Check the tool's stages and manifest; the message names the stage that broke.
@@ -320,7 +372,7 @@ Tools. See the message shown with the code for the specific cause and fix; the c
 
 ## Warnings (`W7xxx`)
 
-Non-fatal advisories (LANG-2). The program still compiles and runs; these flag likely mistakes — an unused variable or wired input, or a name that shadows a built-in or an outer-scope variable.
+Non-fatal advisories (LANG-2). The program still compiles and runs; these flag likely mistakes — an unused variable or wired input, or a name that shadows a built-in or an outer-scope variable. W7005, W7006, W7007 and W7008 come only from analyses a host calls beside `check()` (`tex_api.color_advisories`: a gamma-space blur; `tex_api.control_flow_advisories`: a per-pixel `if` or `?:` that gathers in a branch, control flow that acts on every pixel, or control flow whose result depends on which region is cooked, so the engine declines to split the cook), never from the editor's live lint.
 
 ### W7001
 
@@ -341,3 +393,25 @@ Warnings. See the message shown with the code for the specific cause and fix; th
 ### W7005
 
 Warnings. See the message shown with the code for the specific cause and fix; the class is described above.
+
+### W7006
+
+Warnings. See the message shown with the code for the specific cause and fix; the class is described above.
+
+### W7007
+
+Warnings. See the message shown with the code for the specific cause and fix; the class is described above.
+
+### W7008
+
+Warnings. See the message shown with the code for the specific cause and fix; the class is described above.
+
+### W7009
+
+Warnings. See the message shown with the code for the specific cause and fix; the class is described above.
+
+## Related pages
+
+- [Troubleshooting](Troubleshooting) — the common errors, in plain language, with fixes
+- [Language Basics](Language-Basics) — reserved names and control-flow rules these codes enforce
+- [Function Reference](Function-Reference) — the functions behind an `E5003`/`E3xxx` argument mismatch

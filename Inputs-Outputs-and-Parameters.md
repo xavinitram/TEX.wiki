@@ -108,10 +108,13 @@ This is usually unnecessary — TEX infers types from what you connect. Use it w
 `$name` declares a parameter that becomes an **adjustable widget** on the node. Declare with a type prefix and a default value:
 
 ```c
-f$strength = 0.5;     // FLOAT widget, default 0.5
-i$radius = 2;         // INT widget, default 2
-s$label = "hello";    // STRING widget, default "hello"
-$blend = 0.75;        // FLOAT widget (no prefix → defaults to FLOAT)
+f$strength = 0.5;                  // FLOAT widget, default 0.5
+i$radius = 2;                      // INT widget, default 2
+s$label = "hello";                 // STRING widget, default "hello"
+b$enabled = 1;                     // BOOLEAN toggle
+c$tint = "#FF8800";                // COLOR picker
+v3$offset = vec3(1.0, 0.5, 0.0);   // VEC3 — three FLOAT inputs (X/Y/Z)
+$blend = 0.75;                     // FLOAT widget (no prefix → defaults to FLOAT)
 ```
 
 Use `$name` in any expression to read the parameter's current value:
@@ -128,6 +131,9 @@ f$strength = 0.5;
 | `f` | FLOAT | 0.0 |
 | `i` | INT | 0 |
 | `s` | STRING | `""` |
+| `b` | BOOLEAN | 0 (off) |
+| `c` | COLOR | — |
+| `v3` | VEC3 (three FLOAT inputs) | `vec3(0.0)` |
 | *(none)* | FLOAT | 0.0 |
 
 (Want to control the slider's range, step, and label? That's the [metadata block](#parameter-widget-metadata) below.)

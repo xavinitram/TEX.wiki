@@ -51,7 +51,7 @@ A `.textool` is UTF-8 JSON with three parts: a **manifest** (who am I), the **co
   "manifest_schema": 1,
   "name": "Blur",
   "tool_version": "1.0.0",
-  "tex_language": "0.23",
+  "tex_language": "0.25",
   "min_engine": "0.26.0",
   "category": "Filter",
   "context": "filter",
@@ -184,7 +184,7 @@ python -m TEX_Wrangle.tex_cli build stock/grade.textool
 
 ```
 Grade v1.0.0  [single-stage, filter]
-  language: 0.23   min-engine: 0.26.0
+  language: 0.25   min-engine: 0.26.0
   inputs: image
   params: blackpoint, whitepoint, black, white, multiply, offset, gamma, saturation, mix
   preflight: OK
@@ -198,7 +198,7 @@ python -m TEX_Wrangle.tex_cli build stock/grade_vignette.textool
 
 ```
 GradeVignette v1.0.0  [fused, filter]
-  language: 0.23   min-engine: 0.26.0
+  language: 0.25   min-engine: 0.26.0
   inputs: image
   params: gain, gamma, strength
   preflight: OK
@@ -223,7 +223,7 @@ python -m TEX_Wrangle.tex_cli build stock/blur.textool --json
 {
   "name": "Blur",
   "tool_version": "1.0.0",
-  "tex_language": "0.23",
+  "tex_language": "0.25",
   "min_engine": "0.26.0",
   "category": "Filter",
   "context": "filter",

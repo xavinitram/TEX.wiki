@@ -30,7 +30,7 @@ ComfyUI's strength is composing visual pipelines from nodes. That breaks down wh
 | Write a custom Python node | High | Full |
 | Write a TEX node | **Low** | **Full** |
 
-TEX is the third option. You get full per-pixel control, static typing, a 144-function standard library, GPU execution, and auto-created input/output sockets — without leaving the graph.
+TEX is the third option. You get full per-pixel control, static typing, a 157-function standard library, GPU execution, and auto-created input/output sockets — without leaving the graph.
 
 ---
 

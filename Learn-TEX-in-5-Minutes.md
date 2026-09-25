@@ -149,7 +149,7 @@ Maximum 8 outputs per node.
 
 - **Deeper syntax:** [Language Basics](Language-Basics) — types, operators, loops, channel access
 - **Inputs and outputs:** [Inputs, Outputs, and Parameters](Inputs-Outputs-and-Parameters) — sockets, type inference, named outputs
-- **All 144 functions:** [Function Reference](Function-Reference)
+- **All 157 functions:** [Function Reference](Function-Reference)
 - **Copy-paste examples:** [Examples and Recipes](Examples-and-Recipes)
 - **Stuck?** [Troubleshooting](Troubleshooting)
 

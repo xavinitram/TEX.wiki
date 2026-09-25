@@ -274,6 +274,40 @@ TEX's `if/else` is vectorized via `torch.where`. Both branches run for all pixel
 - Code in either branch that errors will error on all pixels (not just the selected ones)
 - This is **by design** — it's what enables GPU efficiency
 
+### `break`/`continue`/`return` inside a per-pixel `if` fires for every pixel
+
+If a `break`, `continue`, or `return` sits under an `if` whose condition varies per pixel (reads
+an `@` input or `u`/`v`/`ix`/`iy`), it fires for **every** pixel the moment **any** pixel's
+condition is true — not just the pixel that matched. This is the default (`0.23`/`0.24`)
+behavior and it's the #1 surprise in a "find the first bright pixel" style loop.
+
+```c
+// Breaks for EVERY pixel the moment ANY pixel matches — not just that one.
+float found = -1.0;
+for (int i = 0; i < 8; i++) {
+    if (fetch(@A, ix + i, iy).r > 0.9) {
+        found = float(i);
+        break;
+    }
+}
+```
+
+**Fix, without a pragma:** replace the break with a flag the body checks instead:
+
+```c
+float found = -1.0;
+float hit = 0.0;
+for (int i = 0; i < 8; i++) {
+    if (hit < 0.5 && fetch(@A, ix + i, iy).r > 0.9) {
+        found = float(i);
+        hit = 1.0;
+    }
+}
+```
+
+**Fix, with the pragma:** add `//!tex 0.25` as the program's first line and `break`/`continue`/
+`return` get real per-pixel masked semantics — see [Language Basics](Language-Basics#masked-per-pixel-control-flow-tex-025).
+
 ### `for` loop seems slow / hits an error
 
 For loops have a maximum of 1024 iterations. Very large loop counts are an error. For large convolutions, consider whether you can reformulate the problem.
@@ -310,7 +344,7 @@ The default `none` mode works everywhere.
 
 ## Error and warning code reference
 
-Every diagnostic — error or warning — carries a stable `ENNNN` / `WNNNN` code grouped by compiler phase. The [Error Codes](Error-Codes) page is the complete, generated reference (it now covers `E0` internal, `E1`–`E6` lexer through runtime, `E9` tools, and the `W7` warnings). The quick table below covers the ones you'll hit most:
+Every diagnostic — error or warning — carries a stable `ENNNN` / `WNNNN` code grouped by compiler phase. The [Error Codes](Error-Codes) page is the complete, generated reference (it now covers `E0` internal, `E1`–`E6` lexer through runtime, `E7` host I/O, `E9` tools, and the `W7` warnings). The quick table below covers the ones you'll hit most:
 
 | Code / message | Meaning | Fix |
 |-------|---------|-----|
